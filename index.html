@@ -2477,6 +2477,59 @@ const AeliaVer=(function(){
   return{init,run};
 })();
 
+/* ---------- home ---------- */
+const AeliaHome=(function(){
+  const CLASSROOM_URL='https://classroom.google.com/c/ODkzODM3NzY5MjY5?hl=ja';
+  const APP_URL='https://tkaki0514-dev.github.io/Aelia/';
+  let el=null,api=null;
+  const css='#aehome{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 16px;overflow:auto;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#2b3a36;background:radial-gradient(900px 600px at 12% 8%,#ffe3ec 0%,transparent 60%),radial-gradient(900px 600px at 92% 12%,#d9ecff 0%,transparent 58%),radial-gradient(1000px 700px at 80% 100%,#fff1c9 0%,transparent 60%),radial-gradient(800px 600px at 5% 95%,#d8f5e6 0%,transparent 60%),#fffaf3}'
+   +'#aehome[hidden]{display:none}#aehome::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(120,140,170,.22) 1px,transparent 1.5px),radial-gradient(rgba(120,140,170,.12) 1px,transparent 1.5px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;opacity:.5}'
+   +'#aehome>*{position:relative}#aehome .cube{width:54px;height:54px;perspective:300px;margin-bottom:2px}#aehome .cube div{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:aehc 9s linear infinite}'
+   +'#aehome .cube i{position:absolute;inset:0;border:2px solid #6aa8c9;background:rgba(255,255,255,.55);border-radius:4px}'
+   +'#aehome .cube i:nth-child(1){transform:translateZ(27px)}#aehome .cube i:nth-child(2){transform:rotateY(90deg) translateZ(27px)}#aehome .cube i:nth-child(3){transform:rotateY(180deg) translateZ(27px)}#aehome .cube i:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}#aehome .cube i:nth-child(5){transform:rotateX(90deg) translateZ(27px)}#aehome .cube i:nth-child(6){transform:rotateX(-90deg) translateZ(27px)}'
+   +'@keyframes aehc{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}'
+   +'#aehome h1{margin:0;font-size:clamp(34px,6vw,54px);letter-spacing:.22em;font-weight:300;text-indent:.22em;background:linear-gradient(90deg,#3f7f6a,#5a8fd0,#d98aa8);-webkit-background-clip:text;background-clip:text;color:transparent}'
+   +'#aehome .code{margin:0;padding:7px 18px;border-radius:999px;border:1px solid rgba(90,120,150,.25);background:rgba(255,255,255,.7);backdrop-filter:blur(8px);font-size:14px;letter-spacing:.06em}#aehome .code b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#c2571a;margin-left:4px}'
+   +'#aehome .sub{margin:0;opacity:.55;font-size:13px;letter-spacing:.12em}'
+   +'#aehome .hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;width:min(780px,100%);margin-top:8px}'
+   +'#aehome .ht{appearance:none;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:22px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .18s,background .18s,box-shadow .18s;box-shadow:0 10px 28px rgba(90,110,150,.16)}'
+   +'#aehome .ht:hover{transform:translateY(-3px);background:rgba(255,255,255,.92)}#aehome .ht:active{transform:translateY(0) scale(.98)}'
+   +'#aehome .ht.main{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;background:linear-gradient(120deg,#ffc98a,#ff9eb5);color:#4a1d2c;border-color:transparent;padding:24px 22px;box-shadow:0 14px 36px rgba(255,150,170,.35)}'
+   +'#aehome .ht.main:hover{background:linear-gradient(120deg,#ffd29b,#ffadc1)}#aehome .ht.main .tx{display:flex;flex-direction:column;gap:4px}#aehome .ht.main b{font-size:20px}'
+   +'#aehome .ht b{font-size:17px;font-weight:600}#aehome .ht span{font-size:12.5px;opacity:.72;line-height:1.5}#aehome .ht i{font-style:normal;font-size:28px;line-height:1}'
+   +'.tbtn[data-home]{order:-1}';
+  function build(){
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    el=document.createElement('div');el.id='aehome';el.hidden=true;
+    el.innerHTML='<div class="cube"><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h1>Aelia</h1><p class="sub">3D特化型黒板 × Google Classroom</p><div class="hg">'
+     +'<button type="button" class="ht main" data-h="board"><i>🖍</i><div class="tx"><b>3D特化型黒板をひらく</b><span>書く・3D化する・タイマー・QR共有</span></div></button>'
+     +'<button type="button" class="ht" data-h="class"><i>🎓</i><b>Google Classroom</b><span>登録済みのクラスを新しいタブで開く</span></button>'
+     +'<button type="button" class="ht" data-h="share"><i>📤</i><b>Classroomに共有</b><span>この黒板のリンクを投稿する</span></button>'
+     +'<button type="button" class="ht" data-h="qr"><i>🔗</i><b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
+     +'<button type="button" class="ht" data-h="movie"><i>🎬</i><b>ムービー</b><span>動作方法・新機能</span></button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click',e=>{const t=e.target.closest('[data-h]');if(!t)return;const k=t.dataset.h;
+      if(k==='board')hide();
+      else if(k==='class')window.open(CLASSROOM_URL,'_blank','noopener');
+      else if(k==='share')window.open('https://classroom.google.com/share?url='+encodeURIComponent(APP_URL)+'&title='+encodeURIComponent('Aelia 3D黒板'),'_blank','noopener');
+      else if(k==='qr'){hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
+      else if(k==='movie'){hide();try{AeliaVer.run();}catch(x){}}
+    });
+  }
+  const show=()=>{try{api.ui.closePanel();}catch(e){}el.hidden=false;};
+  const hide=()=>{el.hidden=true;};
+  function init(a){
+    api=a;build();
+    const grid=a.ui.panel.querySelector('.tools');
+    if(grid){const b=document.createElement('button');b.type='button';b.className='tbtn';b.dataset.home='1';
+      b.innerHTML='<span style="font-size:20px">🏠</span><span>ホーム画面</span>';b.addEventListener('click',show);grid.appendChild(b);}
+    const guest=/(?:[#?&]j=|#join-)/.test(location.hash+location.search);
+    const intro=location.hash==='#intro'||/[?&]intro=1/.test(location.search);
+    if(!guest&&!intro)show();
+  }
+  return{init,show,CLASSROOM_URL};
+})();
+
 /* ---------- boot ---------- */
 function boot(){
   const stage=document.getElementById('stage');
@@ -2487,6 +2540,7 @@ function boot(){
   try{AeliaShare.init({ui,board,stage,askAI:chatApi.ask,getSample});}catch(err){console.error('share init',err);}
   try{AeliaMenu2.init({ui,board});}catch(err){console.error('menu2 init',err);}
   try{AeliaVer.init({ui});}catch(err){console.error('ver init',err);}
+  try{AeliaHome.init({ui,board});}catch(err){console.error('home init',err);}
   const ro=new ResizeObserver(()=>{board.resize(stage.clientWidth,stage.clientHeight,window.devicePixelRatio||1);});
   ro.observe(stage);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'){ui.closePanel();ui.dlg.hidden=true;if(board.mode!=='pen')board.setMode(board.mode);}});
