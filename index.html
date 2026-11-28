@@ -2506,13 +2506,15 @@ const AeliaHome=(function(){
      +'<button type="button" class="ht" data-h="class"><i>🎓</i><b>Google Classroom</b><span>自分のクラスを選んで入る(新しいタブ)</span></button>'
      +'<button type="button" class="ht" data-h="share"><i>📤</i><b>Classroomに共有</b><span>この黒板のリンクを投稿する</span></button>'
      +'<button type="button" class="ht" data-h="qr"><i>🔗</i><b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
-     +'<button type="button" class="ht" data-h="movie"><i>🎬</i><b>ムービー</b><span>動作方法・新機能</span></button></div>';
+     +'<button type="button" class="ht" data-h="how"><i>🎬</i><b>動作方法ムービー</b><span>使い方をムービーで見る</span></button>'
+     +'<button type="button" class="ht" data-h="movie"><i>✨</i><b>Ver.1.2.0 新機能ムービー</b><span>新機能を紹介するムービー</span></button></div>';
     document.body.appendChild(el);
     el.addEventListener('click',e=>{const t=e.target.closest('[data-h]');if(!t)return;const k=t.dataset.h;
       if(k==='board')hide();
       else if(k==='class')window.open(CLASSROOM_URL,'_blank','noopener');
       else if(k==='share')window.open('https://classroom.google.com/share?url='+encodeURIComponent(APP_URL)+'&title='+encodeURIComponent('Aelia 3D黒板'),'_blank','noopener');
       else if(k==='qr'){hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
+      else if(k==='how'){hide();api.ui.replay.click();}
       else if(k==='movie'){hide();try{AeliaVer.run();}catch(x){}}
     });
   }
