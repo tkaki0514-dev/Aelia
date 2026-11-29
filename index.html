@@ -2504,13 +2504,13 @@ const AeliaHome=(function(){
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     el=document.createElement('div');el.id='aehome';el.hidden=true;
     el.innerHTML='<div class="cube"><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h1>Aelia</h1><p class="sub">3D特化型黒板 × Google Classroom</p><div class="hg">'
-     +'<button type="button" class="ht main" data-h="board"><i>🖍</i><div class="tx"><b>3D特化型黒板をひらく</b><span>書く・3D化する・タイマー・QR共有</span></div></button>'
-     +'<button type="button" class="ht" data-h="class"><i>🎓</i><b>Google Classroom</b><span>自分のクラスを選んで入る(新しいタブ)</span></button>'
-     +'<button type="button" class="ht" data-h="share"><i>📤</i><b>Classroomに共有</b><span>この黒板のリンクを投稿する</span></button>'
-     +'<button type="button" class="ht" data-h="qr"><i>🔗</i><b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
-     +'<button type="button" class="ht" data-h="install" hidden><i>⬇️</i><b>アプリとしてダウンロード</b><span>この端末にインストールして使う</span></button>'
-     +'<button type="button" class="ht" data-h="how"><i>🎬</i><b>動作方法ムービー</b><span>使い方をムービーで見る</span></button>'
-     +'<button type="button" class="ht" data-h="movie"><i>✨</i><b>Ver.1.2.0 新機能ムービー</b><span>新機能を紹介するムービー</span></button></div>';
+     +'<button type="button" class="ht main" data-h="board"><div class="tx"><b>3D特化型黒板を開く</b><span>書く・3D化する・タイマー・QR共有</span></div></button>'
+     +'<button type="button" class="ht" data-h="class"><b>Google Classroom</b><span>自分のクラスを選んで入る(新しいタブ)</span></button>'
+     +'<button type="button" class="ht" data-h="share"><b>Classroomに共有</b><span>この黒板のリンクを投稿する</span></button>'
+     +'<button type="button" class="ht" data-h="qr"><b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
+     +'<button type="button" class="ht" data-h="install" hidden><b>アプリとしてダウンロード</b><span>この端末にインストールして使う</span></button>'
+     +'<button type="button" class="ht" data-h="how"><b>動作方法ムービー</b><span>使い方をムービーで見る</span></button>'
+     +'<button type="button" class="ht" data-h="movie"><b>Ver.1.2.0 新機能ムービー</b><span>新機能を紹介するムービー</span></button></div>';
     document.body.appendChild(el);
     el.addEventListener('click',e=>{const t=e.target.closest('[data-h]');if(!t)return;const k=t.dataset.h;
       if(k==='board')hide();
@@ -2537,7 +2537,7 @@ const AeliaHome=(function(){
     api=a;build();
     const grid=a.ui.panel.querySelector('.tools');
     if(grid){const b=document.createElement('button');b.type='button';b.className='tbtn';b.dataset.home='1';
-      b.innerHTML='<span style="font-size:20px">🏠</span><span>ホーム画面</span>';b.addEventListener('click',show);grid.appendChild(b);}
+      b.innerHTML='<span>ホーム画面</span>';b.addEventListener('click',show);grid.appendChild(b);}
     const guest=/(?:[#?&]j=|#join-)/.test(location.hash+location.search);
     const intro=location.hash==='#intro'||/[?&]intro=1/.test(location.search);
     if(!guest&&!intro)show();
