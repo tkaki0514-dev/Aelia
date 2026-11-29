@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a22">
 <meta name="version" content="1.2.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aelia">
@@ -2506,6 +2508,7 @@ const AeliaHome=(function(){
      +'<button type="button" class="ht" data-h="class"><i>🎓</i><b>Google Classroom</b><span>自分のクラスを選んで入る(新しいタブ)</span></button>'
      +'<button type="button" class="ht" data-h="share"><i>📤</i><b>Classroomに共有</b><span>この黒板のリンクを投稿する</span></button>'
      +'<button type="button" class="ht" data-h="qr"><i>🔗</i><b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
+     +'<button type="button" class="ht" data-h="install" hidden><i>⬇️</i><b>アプリとしてダウンロード</b><span>この端末にインストールして使う</span></button>'
      +'<button type="button" class="ht" data-h="how"><i>🎬</i><b>動作方法ムービー</b><span>使い方をムービーで見る</span></button>'
      +'<button type="button" class="ht" data-h="movie"><i>✨</i><b>Ver.1.2.0 新機能ムービー</b><span>新機能を紹介するムービー</span></button></div>';
     document.body.appendChild(el);
@@ -2514,11 +2517,21 @@ const AeliaHome=(function(){
       else if(k==='class')window.open(CLASSROOM_URL,'_blank','noopener');
       else if(k==='share')window.open('https://classroom.google.com/share?url='+encodeURIComponent(APP_URL)+'&title='+encodeURIComponent('Aelia 3D黒板'),'_blank','noopener');
       else if(k==='qr'){hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
+      else if(k==='install'){doInstall();}
       else if(k==='how'){hide();api.ui.replay.click();}
       else if(k==='movie'){hide();try{AeliaVer.run();}catch(x){}}
     });
   }
-  const show=()=>{try{api.ui.closePanel();}catch(e){}el.hidden=false;};
+  let dip=null;
+  const doInstall=()=>{if(dip){dip.prompt();dip.userChoice.finally(()=>{dip=null;sync();});}
+    else alert('ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選んでください。\n(iPhone/iPad:Safariの共有ボタン →「ホーム画面に追加」)');};
+  const sync=()=>{const b=el&&el.querySelector('[data-h=install]');if(!b)return;
+    const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    b.hidden=inst||!/^https?:$/.test(location.protocol);};
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;sync();});
+  window.addEventListener('appinstalled',()=>{dip=null;sync();});
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  const show=()=>{try{api.ui.closePanel();}catch(e){}sync();el.hidden=false;};
   const hide=()=>{el.hidden=true;};
   function init(a){
     api=a;build();
