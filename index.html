@@ -3131,7 +3131,21 @@ const CSS=`
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 function style(){if(document.getElementById('aetl-css'))return;const s=document.createElement('style');s.id='aetl-css';s.textContent=CSS;document.head.appendChild(s);}
 const aiReady=()=>{try{return AeliaAI.ready();}catch(e){return false;}};
-const askAI=async(prompt)=>{const r=await AeliaAI.sample([{role:'user',content:prompt}]);return r.text||'';};
+async function builtinAI(prompt){
+ try{if(!('LanguageModel' in self))return null;const opt={expectedOutputs:[{type:'text',languages:['ja']}]};
+  if(await LanguageModel.availability(opt)!=='available')return null;
+  const s=await LanguageModel.create(opt);const t=await s.prompt(prompt);try{s.destroy();}catch(e){}return t||null;}catch(e){return null;}}
+async function freeAI(prompt){
+ let r;try{r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}]})});}
+ catch(e){throw Object.assign(new Error('net'),{text:'無料AIにつながれませんでした。ネットにつないでいるか確認して、もう一度ためしてね。'});}
+ if(r.status===402||r.status===429)throw Object.assign(new Error('rate'),{text:'無料AIが混み合っています(30秒に1回までです)。少し待ってからもう一度ためしてね。'});
+ if(!r.ok)throw Object.assign(new Error('http'),{text:'無料AIがエラーを返しました('+r.status+')。少し待ってからもう一度ためしてね。'});
+ const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+ if(!t)throw Object.assign(new Error('empty'),{text:'うまく答えられませんでした。もう一度ためしてね。'});return t;}
+const askAI=async(prompt)=>{
+ if(aiReady()){const r=await AeliaAI.sample([{role:'user',content:prompt}]);return r.text||'';}
+ const b=await builtinAI(prompt);if(b)return b;
+ return freeAI(prompt);};
 
 /* ================= 解説AI ================= */
 let ex=null;
@@ -3171,7 +3185,7 @@ function openExplain(q){
   const draw=()=>{ms.innerHTML='<span class="mut" style="align-self:center">解説の形:</span>';MODES.forEach(([k,n])=>{const b=el('button','b'+(ex.modes.has(k)?' on':''),n);b.dataset.m=k;ms.appendChild(b);});
    ls.innerHTML='<span class="mut" style="align-self:center">むずかしさ:</span>';LEVELS.forEach(([k,n])=>{const b=el('button','b'+(ex.level===k?' on':''),n);b.dataset.l=k;ls.appendChild(b);});};
   ex.draw=draw;draw();
-  const out=r.querySelector('#aex-o');out.innerHTML='<p class="mut">知りたいことを入れて「解説して」を押してね。文章・図・数式・身近な例など、好きな形で解説します。</p><div class="tip">この解説AIは、自分のAPIキーを入れて使います(右上の「AI設定」)。キーはこの端末の中にだけ保存されます。</div>';
+  const out=r.querySelector('#aex-o');out.innerHTML='<p class="mut">知りたいことを入れて「解説して」を押してね。文章・図・数式・身近な例など、好きな形で解説します。</p><div class="tip">APIキーなしで使えます。キーを入れていないときは、Chromeの内蔵AI、なければ無料のAI(Pollinations)が答えます。無料AIを使うときは、質問がそのサービスに送られます。くわしく答えてほしいときは、右上の「AI設定」で自分のキーを入れてね。</div>';
   r.addEventListener('click',async e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.m){const k=b.dataset.m;ex.modes.has(k)?ex.modes.delete(k):ex.modes.add(k);if(!ex.modes.size)ex.modes.add('text');draw();return;}
@@ -3186,7 +3200,6 @@ function openExplain(q){
   r.querySelector('#aex-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
   async function go(){
    const q=r.querySelector('#aex-q').value.trim();if(!q||ex.busy)return;
-   if(!aiReady()){out.innerHTML='';const d=el('div','err','AIがまだ使えません。右上の「AI設定」で、自分のAPIキーを入れてね。');out.appendChild(d);return;}
    ex.busy=true;out.innerHTML='<p class="mut">考えています…</p>';
    try{const t=await askAI(explainPrompt(q,[...ex.modes],ex.level));renderMd(t,out);
     const row=el('div','row');[['もっとやさしく','easy'],['もっとくわしく','deep']].forEach(([n,l])=>{const x=el('button','b',n);x.onclick=()=>{ex.level=l;ex.draw();go();};row.appendChild(x);});
