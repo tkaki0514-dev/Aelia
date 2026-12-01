@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-OFe75aCsFPiu7LlA3Ichdp0mH+d4HYiXUDw5Y07xaw4='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-6xbtN/np9yWeU1EqRf4nzT1aq/bQSoEXdBakDZoXIHo='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -3372,6 +3372,18 @@ const CSS=`
 #aeviz .aip .ao img.dg{max-width:100%;background:#fff;border:1px solid #e1ebf7;border-radius:10px}
 #aeviz .aip .ai{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #e5edf6}
 #aeviz .aip .ai input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #cfdcea;border-radius:12px;background:#fff;color:#26343a;width:auto;margin:0;-webkit-user-select:text;user-select:text}
+#aeviz .cmp{position:absolute;left:0;right:0;bottom:0;height:min(70vh,580px);background:#fff;border-top:2px solid #cfdcea;border-radius:22px 22px 0 0;box-shadow:0 -14px 40px rgba(40,70,120,.22);display:flex;flex-direction:column;z-index:6}
+#aeviz .cmp[hidden]{display:none}
+#aeviz .cmp .ah{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #e5edf6}#aeviz .cmp .ah b{flex:1;font-size:15px}#aeviz .cmp .ah small{color:#6b7d92;font-weight:400}
+#aeviz .cmp .cb{flex:1;min-height:0;overflow:auto;padding:8px 14px 14px}
+#aeviz .cmp table{width:100%;border-collapse:collapse;font-size:13.5px}#aeviz .cmp th{font-size:12px;color:#5d7088;text-align:left;padding:6px 6px;border-bottom:2px solid #dbe6ef;white-space:nowrap}
+#aeviz .cmp td{padding:7px 6px;border-bottom:1px solid #eef3f9;vertical-align:middle}#aeviz .cmp td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+#aeviz .cmp input{width:92px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #cfdcea;border-radius:10px;background:#fff;color:#26343a;margin:0;-webkit-user-select:text;user-select:text}
+#aeviz .cmp .j{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+#aeviz .j.g{background:#dff5e8;color:#16714a}#aeviz .j.y{background:#fff1cf;color:#8a5a00}#aeviz .j.r{background:#ffe0dc;color:#a3281b}#aeviz .j.m{background:#eef3f9;color:#6b7d92}
+#aeviz .cmp .hn{font-size:13px;line-height:1.85;background:#f1f7ff;border:1px solid #d5e4f6;border-radius:14px;padding:10px 14px;margin:10px 0}
+#aeviz .cmp .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:560px){#aeviz .cmp table{font-size:12.5px}#aeviz .cmp input{width:76px}}
 #aeviz .aip .tag{font-size:11.5px;color:#7a8da3;padding:0 16px 6px}
 `;
 const $=(s,r)=>(r||root).querySelector(s);
@@ -3414,6 +3426,7 @@ function circuit(box){
    const NM={S1:'上の左',S2:'上の右',S3:'下',A:'並列の左',B:'並列の右'};['S1','S2','S3','A','B'].forEach(k=>{const p=st.slots[k];if(p!=='bulb'&&p!=='res')return;const I=k==='A'?S.ia:k==='B'?S.ib:S.I,r=PARTS[p][1];lines.push(NM[k]+'の'+(p==='bulb'?'豆電球':'抵抗')+': 電流 '+f(I)+' A / 電圧 '+f(I*r)+' V / 消費電力 '+f(I*I*r)+' W');});
    lines.push('電池の端子の電圧: '+f(S.emf-S.I*0.2*(S.emf/1.5))+' V(内部抵抗で少し下がります)');
    if(nb>=2)lines.push('直列につないだ豆電球は、抵抗が足されて電流が減るので暗くなります。並列は、それぞれに電池の電圧がかかるので明るさはかわりません。');}
+  {const th=[];const ff=x=>Math.round(x*1000)/1000;if(S.emf>0&&!S.open){th.push(['電流 I',ff(S.I),'A']);th.push(['全体の抵抗 R',ff(S.Rt),'Ω']);th.push(['電池の端子電圧',ff(S.emf-S.I*0.2*(S.emf/1.5)),'V']);let pw=0;['S1','S2','S3','A','B'].forEach(k=>{const p=st.slots[k];if(p==='bulb'||p==='res'){const I=k==='A'?S.ia:k==='B'?S.ib:S.I;pw+=I*I*PARTS[p][1];}});if(pw>0)th.push(['部品の消費電力の合計',ff(pw),'W']);}box.dataset.theory=JSON.stringify(th);}
   box.dataset.state='部品の配置: 電池の場所='+['B2','B1'].filter(k=>st.slots[k]==='bat').length+'個、'+Object.keys(st.slots).map(k=>k+'='+PARTS[st.slots[k]][0]+(st.slots[k]==='sw'?(st.sw[k]===false?'(切)':'(入)'):'')).join(' / ')+'。回路は、直列の区間(B2,B1,S1,S2,S3)と、並列の2本の道(A,B)をつないだもの。';
   info.className=cls;info.innerHTML='';lines.forEach(t=>{const d=document.createElement('div');d.textContent=t;info.appendChild(d);});
  }
@@ -3503,6 +3516,7 @@ function atom(box){
   else if(outer<=3)msg='いちばん外側の電子が '+outer+' 個と少ないので、電子をはなして＋のイオンになりやすい原子です。';
   else if(outer>=6)msg='いちばん外側の電子が '+outer+' 個で、あと '+(8-outer)+' 個で満たされるので、電子をもらって－のイオンになりやすい原子です。';
   else msg='外側の電子('+outer+'個)が、ほかの原子との結びつき(化学結合)に使われます。';
+  box.dataset.theory=JSON.stringify([['陽子の数',z,'個'],['電子の数',n,'個'],['中性子の数',e[2],'個'],['質量数',A,''],['いちばん外側の殻の電子',outer,'個']]);
   L.push(msg);info.innerHTML='';L.forEach(t=>{const d=document.createElement('div');d.textContent=t;info.appendChild(d);});}
  box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='up'&&st.z<36){st.z++;st.ion=0;}else if(a==='dn'&&st.z>1){st.z--;st.ion=0;}
@@ -3536,6 +3550,7 @@ function quake(box){
  const shindo=i=>clamp(0.872*st.M-1.6*Math.log10(D(i))-0.004*D(i)+2.56,0,7);
  function text(){info.innerHTML='';const L=[];L.push('地震のエネルギー: 約'+(Math.pow(10,1.5*st.M+4.8)).toExponential(1).replace('e+','×10^')+' J(TNT火薬 約'+fmtT(Math.pow(10,1.5*st.M+4.8)/4.184e9)+' に相当)。断層のずれの長さは、おおよそ '+fmtK(Math.pow(10,0.59*st.M-2.44))+'。マグニチュードが1ふえると、エネルギーは約32倍です。');L.push('P波(はやい小さな揺れ)は秒速約'+VP+'km、S波(おそい大きな揺れ)は秒速約'+VS+'km(地殻の平均的な値)。2つが届く時間の差(初期微動継続時間)が長いほど、震源が遠いことがわかります。');
   for(let i=0;i<3;i++){const dd=D(i),sp=dd/VS-dd/VP;L.push('観測点'+(i+1)+'(震央から'+ST[i]+'km): 震源距離 約'+Math.round(dd)+'km / P波→S波の差 約'+sp.toFixed(1)+'秒 / 震度の目安 '+shindo(i).toFixed(1)+'(簡易式による目安)');}
+  box.dataset.theory=JSON.stringify([0,1,2].map(i=>['観測点'+(i+1)+' S波の到達時間',+(D(i)/VS).toFixed(2),'秒']).concat([0,1,2].map(i=>['観測点'+(i+1)+' P波→S波の差',+(D(i)/VS-D(i)/VP).toFixed(2),'秒'])));
   L.push('緊急地震速報は、先に届く小さなP波をとらえて、大きなS波が来る前に知らせるしくみです。');
   info.innerHTML=L.map(t=>'<div>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');}
  $('#qm',box).oninput=e=>{st.M=+e.target.value;$('#qmv',box).textContent=st.M.toFixed(1);text();};
@@ -3592,6 +3607,7 @@ function state(box){
   {const c1=2.09,c2=4.186,c3=2.01,Lf=334,Lv=2256;let Q=0;if(T<=0)Q=c1*(T+50);else if(T<100)Q=c1*50+Lf+c2*T;else Q=c1*50+Lf+c2*100+Lv+c3*(T-100);L.push('水1kgを −50℃ から '+T+'℃ まで温めるのに必要な熱量は、約 '+Math.round(Q)+' kJ(氷の比熱 2.09、水 4.19、水蒸気 2.01 kJ/(kg·K)、融解熱 334、蒸発熱 2256 kJ/kg で計算。T=0℃・100℃では状態変化の熱を含みません)。');}
   if(T===0)L.push('0℃ちょうどは、氷がとけている間は温度が上がりません。熱は「粒子をはなすこと」に使われるからです(融解熱)。');
   if(T===100)L.push('100℃では、水が水蒸気に変わる間、温度は上がりません(蒸発熱)。');
+  {const c1=2.09,c2=4.186,c3=2.01,Lf=334,Lv=2256;let Q=0;if(T<=0)Q=c1*(T+50);else if(T<100)Q=c1*50+Lf+c2*T;else Q=c1*50+Lf+c2*100+Lv+c3*(T-100);box.dataset.theory=JSON.stringify([['−50℃から温める熱量(水1kg)',Math.round(Q),'kJ'],['粒子1個の平均の運動エネルギー (3/2)kT',+(1.5*1.380649e-23*(T+273.15)*1e21).toFixed(3),'×10⁻²¹ J']]);}
   L.forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});}
  sl.oninput=()=>{st.T=+sl.value;$('#stv',box).textContent=st.T+'℃';text();};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sl.value=b.dataset.q;sl.oninput();});
@@ -3624,6 +3640,7 @@ function wave(box){
   L.push('振動数が大きいほど波長は短くなり、音なら「高い音」、光なら色が青い方に近づきます。振れはばが大きいほど、音は「大きい音」、光は「明るい光」です。');
   if(st.two&&st.f!==st.f2)L.push('2つの振動数の差は '+Math.abs(st.f-st.f2).toFixed(1)+'Hz。重ねると、音の大きさが1秒間に '+Math.abs(st.f-st.f2).toFixed(1)+' 回ゆらぐ「うなり」が生じます。');
   if(st.two)L.push('2つの波が重なると、山と山は強め合い、山と谷は弱め合います(重ね合わせ)。ノイズキャンセリングイヤホンは、この弱め合いを使っています。');
+  {const th=[['周期 T = 1÷f',+(1/st.f).toFixed(3),'秒'],['音の波長(空気中 340m/s)',+(340/st.f).toFixed(1),'m']];if(st.two)th.push(['うなりの回数',+Math.abs(st.f-st.f2).toFixed(2),'回/秒']);box.dataset.theory=JSON.stringify(th);}
   L.forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});}
  $('#wf',box).oninput=e=>{st.f=+e.target.value;$('#wfv',box).textContent=st.f+'Hz';text();};
  $('#wf2',box).oninput=e=>{st.f2=+e.target.value;$('#wf2v',box).textContent=st.f2+'Hz';text();};
@@ -3649,7 +3666,7 @@ function wave(box){
 
 /* ================= 振り子(力とエネルギー) ================= */
 function pend(box){
- const st={L:1.5,g:9.8,th0:60,th:Math.PI/3,w:0,t:0,cross:[],T:0,tr:[]};
+ const st={L:1.5,g:9.8,th0:60,th:Math.PI/3,w:0,t:0,cross:[],T:0,tr:[],vmax:0};
  box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row"><label class="rg"><span>ひもの長さ</span><input type="range" id="pl" min="0.5" max="3" step="0.1" value="1.5"><b id="plv" style="width:50px">1.5m</b></label><label class="rg"><span>重力の強さ</span><input type="range" id="pg" min="1.6" max="25" step="0.1" value="9.8"><b id="pgv" style="width:64px">9.8</b></label></div><div class="row"><label class="rg"><span>はじめの角度</span><input type="range" id="pa" min="5" max="170" step="5" value="60"><b id="pav" style="width:50px">60°</b></label></div><div class="row"><button class="b" data-g="1.62">月(1.62)</button><button class="b" data-g="9.8">地球(9.8)</button><button class="b" data-g="24.8">木星(24.8)</button><button class="b" id="pr">はじめからやり直す</button></div><div class="info" id="pi"></div></div>';
  const cv=$('canvas',box),inf=$('#pi',box);
  const agm=(a,b)=>{for(let i=0;i<20;i++){const x=(a+b)/2,y=Math.sqrt(a*b);a=x;b=y;}return a;};
@@ -3658,7 +3675,7 @@ function pend(box){
   ['小さい角度の近似: T = 2π√(L÷g) ＝ '+T0.toFixed(3)+' 秒。はじめの角度 '+st.th0+'° の正確な周期(楕円積分による値)は ＝ '+Te.toFixed(3)+' 秒('+(((Te/T0-1)*100)).toFixed(2)+'% 長い)。実際に測った周期: '+(st.T?st.T.toFixed(3)+' 秒':'測定中(1往復待ってください)')+'。',
   '角度が大きいほど、周期は少し長くなります。おもりの重さは周期に関係しません。',
   '位置エネルギー(青)と運動エネルギー(オレンジ)は、たがいに入れかわり、合計(緑)は一定です(空気の抵抗なしの理想的な場合)。いちばん下で、いちばん速くなります。'].forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});};
- const reset=()=>{st.th=st.th0*Math.PI/180;st.w=0;st.t=0;st.cross=[];st.T=0;text();};
+ const reset=()=>{st.th=st.th0*Math.PI/180;st.w=0;st.t=0;st.cross=[];st.T=0;st.vmax=0;text();};
  $('#pl',box).oninput=e=>{st.L=+e.target.value;$('#plv',box).textContent=st.L+'m';reset();};
  $('#pg',box).oninput=e=>{st.g=+e.target.value;$('#pgv',box).textContent=st.g.toFixed(2);reset();};
  $('#pa',box).oninput=e=>{st.th0=+e.target.value;$('#pav',box).textContent=st.th0+'°';reset();};
@@ -3667,10 +3684,11 @@ function pend(box){
  const acc=(th)=>-st.g/st.L*Math.sin(th);
  function step(h){ // 4th-order Runge-Kutta
   const k1t=st.w,k1w=acc(st.th);const k2t=st.w+h/2*k1w,k2w=acc(st.th+h/2*k1t);const k3t=st.w+h/2*k2w,k3w=acc(st.th+h/2*k2t);const k4t=st.w+h*k3w,k4w=acc(st.th+h*k3t);
-  const old=st.th;st.th+=h/6*(k1t+2*k2t+2*k3t+k4t);st.w+=h/6*(k1w+2*k2w+2*k3w+k4w);st.t+=h;
+  st.vmax=Math.max(st.vmax,Math.abs(st.L*st.w));const old=st.th;st.th+=h/6*(k1t+2*k2t+2*k3t+k4t);st.w+=h/6*(k1w+2*k2w+2*k3w+k4w);st.t+=h;
   if(old<0&&st.th>=0&&st.w>0){const f=-old/(st.th-old);st.cross.push(st.t-h*(1-f));if(st.cross.length>=2){st.T=st.cross[st.cross.length-1]-st.cross[st.cross.length-2];if(st.cross.length>6)st.cross.shift();text();}}}
  let t0=0;
  function loop(ts){const dt=Math.min(.05,(ts-t0)/1000||0);t0=ts;const n=Math.max(1,Math.ceil(dt/0.002));for(let i=0;i<n;i++)step(dt/n);
+  {const th0=st.th0*Math.PI/180;box.dataset.theory=JSON.stringify([['周期(正確な値)',+exactT().toFixed(3),'秒',st.T?+st.T.toFixed(3):null],['周期(小さい角度の近似)',+(2*Math.PI*Math.sqrt(st.L/st.g)).toFixed(3),'秒',st.T?+st.T.toFixed(3):null],['いちばん下での速さ √(2gL(1−cosθ))',+Math.sqrt(2*st.g*st.L*(1-Math.cos(th0))).toFixed(3),'m/s',st.vmax?+st.vmax.toFixed(3):null]]);}
   const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
   const ox=w*.5,oy=h*.08,len=Math.min(h*.62,w*.4)*(st.L/3*0.6+0.4);const bx=ox+Math.sin(st.th)*len,by=oy+Math.cos(st.th)*len;
   c.strokeStyle='#e0e8f0';c.setLineDash([5,5]);c.beginPath();c.moveTo(ox,oy);c.lineTo(ox,oy+len+30);c.stroke();c.setLineDash([]);
@@ -3689,17 +3707,17 @@ function pend(box){
 
 /* ================= 分子(結びつき) ================= */
 const MOL={
- h2o:{n:'水 H₂O',a:[['O',0,0,'#e5484d',26],['H',-47.5,36.7,'#9aa4b2',16],['H',47.5,36.7,'#9aa4b2',16]],b:[[0,1,1],[0,2,1]],q:'O-H の結合の長さ 0.096nm / H-O-H の角度 104.5° / 酸素側がわずかに負(δ−)、水素側がわずかに正(δ＋)に帯電しています。',t:'酸素1個に水素2個。電子をおたがいに出し合って共有する「共有結合」です。形は曲がった「く」の字で、そのため水は電気的にかたより(極性)、いろいろな物をよくとかします。'},
- co2:{n:'二酸化炭素 CO₂',a:[['C',0,0,'#3a4a55',22],['O',-72,0,'#e5484d',26],['O',72,0,'#e5484d',26]],b:[[0,1,2],[0,2,2]],q:'C=O の結合の長さ 0.116nm / O=C=O の角度 180°(直線)。2つのかたよりが打ち消し合い、分子全体では極性がありません。',t:'炭素1個に酸素2個。炭素と酸素は電子を2組ずつ共有する「二重結合」。形は一直線で、かたよりが打ち消し合います。'},
- ch4:{n:'メタン CH₄',a:[['C',0,0,'#3a4a55',22],['H',-52,-46,'#9aa4b2',16],['H',52,-46,'#9aa4b2',16],['H',-52,46,'#9aa4b2',16],['H',52,46,'#9aa4b2',16]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],q:'C-H の結合の長さ 0.109nm / H-C-H の角度 109.5°(正四面体)。ここでは平面に簡略化して表示しています。',t:'炭素1個に水素4個。実際は立体で、4本の結びつきが正四面体の頂点にのびます(ここでは平面に表示)。都市ガスの主成分です。'},
- o2:{n:'酸素 O₂',a:[['O',-38,0,'#e5484d',26],['O',38,0,'#e5484d',26]],b:[[0,1,2]],q:'O=O の結合の長さ 0.121nm。結合に使われない電子が2個あり、そのため、酸素は磁石に引かれる性質(常磁性)を持ちます。',t:'酸素どうしが二重結合でつながった分子。空気の約2割をしめ、私たちの呼吸に使われます。'},
- nacl:{n:'塩化ナトリウム(食塩) NaCl',a:[['Na⁺',-74,0,'#ff9d2e',22],['Cl⁻',74,0,'#22a06b',28]],b:[[0,1,0]],q:'結晶中の Na⁺ と Cl⁻ の中心間の距離 0.282nm(気体の分子の値 0.236nm とは異なります)。ここでは2個だけを表示した模式図です。',t:'ナトリウムが電子を1個、塩素にわたして、＋と－のイオンになり、電気の引き合い(イオン結合)でくっつきます。これは分子ではなく、結晶として並んでいます。'}
+ h2o:{n:'水 H₂O',a:[['O',0,0,'#e5484d',26],['H',-47.5,36.7,'#9aa4b2',16],['H',47.5,36.7,'#9aa4b2',16]],b:[[0,1,1],[0,2,1]],th:[['O-H の結合の長さ',0.096,'nm'],['H-O-H の角度',104.5,'°']],q:'O-H の結合の長さ 0.096nm / H-O-H の角度 104.5° / 酸素側がわずかに負(δ−)、水素側がわずかに正(δ＋)に帯電しています。',t:'酸素1個に水素2個。電子をおたがいに出し合って共有する「共有結合」です。形は曲がった「く」の字で、そのため水は電気的にかたより(極性)、いろいろな物をよくとかします。'},
+ co2:{n:'二酸化炭素 CO₂',a:[['C',0,0,'#3a4a55',22],['O',-72,0,'#e5484d',26],['O',72,0,'#e5484d',26]],b:[[0,1,2],[0,2,2]],th:[['C=O の結合の長さ',0.116,'nm'],['O=C=O の角度',180,'°']],q:'C=O の結合の長さ 0.116nm / O=C=O の角度 180°(直線)。2つのかたよりが打ち消し合い、分子全体では極性がありません。',t:'炭素1個に酸素2個。炭素と酸素は電子を2組ずつ共有する「二重結合」。形は一直線で、かたよりが打ち消し合います。'},
+ ch4:{n:'メタン CH₄',a:[['C',0,0,'#3a4a55',22],['H',-52,-46,'#9aa4b2',16],['H',52,-46,'#9aa4b2',16],['H',-52,46,'#9aa4b2',16],['H',52,46,'#9aa4b2',16]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],th:[['C-H の結合の長さ',0.109,'nm'],['H-C-H の角度',109.5,'°']],q:'C-H の結合の長さ 0.109nm / H-C-H の角度 109.5°(正四面体)。ここでは平面に簡略化して表示しています。',t:'炭素1個に水素4個。実際は立体で、4本の結びつきが正四面体の頂点にのびます(ここでは平面に表示)。都市ガスの主成分です。'},
+ o2:{n:'酸素 O₂',a:[['O',-38,0,'#e5484d',26],['O',38,0,'#e5484d',26]],b:[[0,1,2]],th:[['O=O の結合の長さ',0.121,'nm']],q:'O=O の結合の長さ 0.121nm。結合に使われない電子が2個あり、そのため、酸素は磁石に引かれる性質(常磁性)を持ちます。',t:'酸素どうしが二重結合でつながった分子。空気の約2割をしめ、私たちの呼吸に使われます。'},
+ nacl:{n:'塩化ナトリウム(食塩) NaCl',a:[['Na⁺',-74,0,'#ff9d2e',22],['Cl⁻',74,0,'#22a06b',28]],b:[[0,1,0]],th:[['Na⁺とCl⁻の距離(結晶)',0.282,'nm']],q:'結晶中の Na⁺ と Cl⁻ の中心間の距離 0.282nm(気体の分子の値 0.236nm とは異なります)。ここでは2個だけを表示した模式図です。',t:'ナトリウムが電子を1個、塩素にわたして、＋と－のイオンになり、電気の引き合い(イオン結合)でくっつきます。これは分子ではなく、結晶として並んでいます。'}
 };
 function mol(box){
  const st={k:'h2o',t:0};
  box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row" id="mb"></div><div class="info" id="mi"></div></div>';
  const cv=$('canvas',box),mb=$('#mb',box),inf=$('#mi',box);
- function ui(){mb.innerHTML='';Object.keys(MOL).forEach(k=>{const b=document.createElement('button');b.className='b'+(k===st.k?' on':'');b.textContent=MOL[k].n;b.onclick=()=>{st.k=k;ui();};mb.appendChild(b);});inf.innerHTML='';[MOL[st.k].t,MOL[st.k].q].forEach(x=>{const d=document.createElement('div');d.textContent=x;inf.appendChild(d);});}
+ function ui(){mb.innerHTML='';Object.keys(MOL).forEach(k=>{const b=document.createElement('button');b.className='b'+(k===st.k?' on':'');b.textContent=MOL[k].n;b.onclick=()=>{st.k=k;ui();};mb.appendChild(b);});box.dataset.theory=JSON.stringify(MOL[st.k].th||[]);inf.innerHTML='';[MOL[st.k].t,MOL[st.k].q].forEach(x=>{const d=document.createElement('div');d.textContent=x;inf.appendChild(d);});}
  function loop(ts){const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);st.t=ts/1000;const m=MOL[st.k],s=Math.min(w/320,h/220)*1.2;
   c.save();c.translate(w/2,h/2);c.scale(s,s);
   const P=m.a.map((a,i)=>[a[1]+Math.sin(st.t*3+i*2)*2.5,a[2]+Math.cos(st.t*2.6+i*3)*2.5]);
@@ -3719,7 +3737,7 @@ let hist=[],aiBusy=false;
 function screenState(){const m=$('.main');if(!m)return'';const parts=[];const ds=m.dataset.state||(m.firstElementChild&&m.firstElementChild.dataset.state)||'';
  m.querySelectorAll('input[type=range]').forEach(r=>{const lab=r.closest('label'),sp=lab&&lab.querySelector('span'),b=lab&&lab.querySelector('b');if(sp&&b)parts.push(sp.textContent+'='+b.textContent);});
  const inf=m.querySelector('.info');const on=[...m.querySelectorAll('.b.on')].map(x=>x.textContent).join('、');
- return (ds?ds+'\n':'')+(parts.length?'調整つまみの現在値: '+parts.join(' / ')+'\n':'')+(on?'選択中の項目: '+on+'\n':'')+'画面の説明文(アプリが計算した数値):\n'+(inf?inf.innerText:'');}
+ return (ds?ds+'\n':'')+(parts.length?'調整つまみの現在値: '+parts.join(' / ')+'\n':'')+(on?'選択中の項目: '+on+'\n':'')+'画面の説明文(アプリが計算した数値):\n'+(inf?inf.innerText:'')+(cmpText()?'\n'+cmpText():'');}
 function aiPrompt(q){return 'あなたは、理科の学習アプリ「Aelia」の「視覚化体験」の専用の先生AIです。いま利用者の画面に表示されている「'+TNAME[tab]+'」のシミュレーションを、利用者の質問に合わせて解説します。\n決まり:\n・です・ます調の丁寧な日本語で、漢字をできるだけ使う。\n・下の「画面の状態」にある数値を根拠にして、いま見えているものを具体的に説明する。与えられていない数値を作らない。わからないことは、わからないと言う。\n・原理(なぜそうなるのか)と、身近な例を1つ入れる。必要なら簡単な式を書く。\n・見出しは「## 」で、多くても3つまで。大事な語は**太字**。全体で700字以内。\n・画面と関係のない質問にも、短く正確に答えたうえで、画面の話題に戻してよい。\n\n【画面の状態】\n'+screenState()+'\n'+(hist.length?'\n【これまでのやりとり】\n'+hist.slice(-3).map(h=>'質問: '+h[0]+'\n回答: '+h[1].slice(0,500)).join('\n')+'\n':'')+'\n【いまの質問】\n'+q;}
 async function askScreen(q){
  const P=$('.aip',root),out=$('.ao',P);if(aiBusy||!q)return;aiBusy=true;
@@ -3741,15 +3759,51 @@ function aiPanel(open){
  if(open===false){P.hidden=true;return;}
  const ch=$('.ch',P);ch.innerHTML='';(AIQ[tab]||[]).forEach(q=>{const b=document.createElement('button');b.className='b';b.dataset.q=q;b.textContent=q;ch.appendChild(b);});
  P.hidden=false;}
+
+/* ---- 実験結果と理論値の比較 ---- */
+const CAUSES={circuit:'実際の電池・豆電球・導線には、内部抵抗や接触抵抗があります。豆電球は光ると温度が上がり、抵抗が大きくなります。テスターの内部抵抗も測定値に影響します。',atom:'質量数は、同位体の存在比によって、周期表の原子量と少し異なります。',quake:'実際の地殻の速さは場所によって異なり、地層の違いで波が曲がります。観測点の位置や、震源の深さの誤差も影響します。',mol:'結合の長さや角度は、測定方法(気体・結晶・溶液)や温度、周りの分子によって、わずかに変わります。',state:'実際には、容器との熱の出入り、不純物、圧力による沸点の変化があります。',wave:'実際の音の速さは、気温で変わります(約 331.5＋0.6×温度[℃] m/s)。振動数の読みとりの誤差もあります。',pend:'実際の実験では、空気の抵抗、ひもの伸び・質量、支点の摩擦、おもりの大きさ(重心までの長さ)、角度の測定誤差、時間の測り方(反応の遅れ)が誤差の原因になります。周期は、10往復を測って割ると誤差が小さくなります。'};
+const cmpVals={};
+function cmpData(){const m=$('.main');try{return JSON.parse(m&&m.dataset.theory||'[]');}catch(e){return[];}}
+function cmpText(){const th=cmpData(),V=cmpVals[tab]||{};const rows=th.filter(r=>V[r[0]]!==undefined&&V[r[0]]!=='').map(r=>{const e=+V[r[0]];if(!isFinite(e))return null;const er=r[1]?((e-r[1])/Math.abs(r[1])*100):0;return '・'+r[0]+': 理論値 '+r[1]+' '+r[2]+' / 実験値 '+e+' '+r[2]+' / 誤差 '+er.toFixed(2)+'%';}).filter(Boolean);return rows.length?'【利用者が入力した実験値との比較】\n'+rows.join('\n'):'';}
+const judge=er=>{const a=Math.abs(er);return a<=2?['よく一致','g']:a<=5?['ほぼ一致','g']:a<=10?['やや差あり','y']:['差が大きい','r'];};
+function cmpRefresh(P){
+ const tb=$('.cb',P);const th=cmpData(),V=cmpVals[tab]||(cmpVals[tab]={});const hasSim=th.some(r=>r[3]!=null);
+ let tbody=$('tbody',tb);
+ if(!tbody||tb.dataset.tab!==tab||tb.dataset.n!=String(th.length)||tb.dataset.sim!=String(hasSim)){
+  tb.dataset.tab=tab;tb.dataset.n=String(th.length);tb.dataset.sim=String(hasSim);tb.innerHTML='';
+  if(!th.length){const d=document.createElement('div');d.className='hn';d.textContent='いまの設定では、比べられる理論値がありません。(例: 回路では電池を入れて、回路をつないでください)';tb.appendChild(d);return;}
+  const t=document.createElement('table');t.innerHTML='<thead><tr><th>項目</th><th>理論値</th>'+(hasSim?'<th>シミュレーションで測った値</th>':'')+'<th>あなたの実験値</th><th>誤差</th></tr></thead><tbody></tbody>';tb.appendChild(t);
+  const bd=$('tbody',t);th.forEach(r=>{const tr=document.createElement('tr');tr.dataset.k=r[0];
+   const c0=document.createElement('td');c0.textContent=r[0];tr.appendChild(c0);
+   const c1=document.createElement('td');c1.className='n th';tr.appendChild(c1);
+   if(hasSim){const cs=document.createElement('td');cs.className='n sim';tr.appendChild(cs);}
+   const c2=document.createElement('td');const inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='数値';inp.setAttribute('aria-label',r[0]+'の実験値');inp.value=V[r[0]]!==undefined?V[r[0]]:'';inp.addEventListener('input',()=>{const v=inp.value.replace(/[０-９．－]/g,ch=>({'．':'.','－':'-'}[ch]||String.fromCharCode(ch.charCodeAt(0)-65248)));V[r[0]]=v.trim();cmpRefresh(P);});c2.appendChild(inp);tr.appendChild(c2);
+   const c3=document.createElement('td');c3.className='er';tr.appendChild(c3);bd.appendChild(tr);});
+  const h=document.createElement('div');h.className='hn';h.innerHTML='';const b=document.createElement('b');b.textContent='誤差の考え方';h.appendChild(b);h.appendChild(document.createElement('br'));h.appendChild(document.createTextNode('誤差(%) ＝ (実験値 − 理論値) ÷ 理論値 × 100。'+(CAUSES[tab]||'')));tb.appendChild(h);
+  const r2=document.createElement('div');r2.className='row2';const ab=document.createElement('button');ab.className='b pri';ab.dataset.c='ai';ab.textContent='誤差の原因をAIに聞く';const cb=document.createElement('button');cb.className='b';cb.dataset.c='clr';cb.textContent='入力をすべて消す';r2.appendChild(ab);r2.appendChild(cb);tb.appendChild(r2);}
+ const fmt=x=>Number.isInteger(x)?String(x):String(+(+x).toPrecision(5));
+ tb.querySelectorAll('tbody tr').forEach(tr=>{const r=th.find(x=>x[0]===tr.dataset.k);if(!r)return;
+  tr.querySelector('.th').textContent=fmt(r[1])+' '+r[2];const sm=tr.querySelector('.sim');if(sm)sm.textContent=r[3]==null?'測定中…':fmt(r[3])+' '+r[2]+(r[1]?'('+(((r[3]-r[1])/Math.abs(r[1]))*100).toFixed(2)+'%)':'');
+  const v=V[r[0]],e=+v,c=tr.querySelector('.er');c.innerHTML='';
+  if(v===undefined||v===''||!isFinite(e)){const j=document.createElement('span');j.className='j m';j.textContent=(v===undefined||v==='')?'入力待ち':'数値を入れてください';c.appendChild(j);return;}
+  const er=r[1]?((e-r[1])/Math.abs(r[1])*100):(e===0?0:100),[tx,cl]=judge(er);const n=document.createElement('span');n.textContent=(er>0?'+':'')+er.toFixed(2)+'% ';c.appendChild(n);const j=document.createElement('span');j.className='j '+cl;j.textContent=tx;c.appendChild(j);});}
+let cmpTimer=0;
+function cmpPanel(open){
+ let P=$('.cmp',root);
+ if(!P){P=document.createElement('div');P.className='cmp';P.hidden=true;
+  P.innerHTML='<div class="ah"><b>実験結果と理論値の比較<br><small>理論値は、いまの画面の設定から自動で計算します</small></b><button class="b" data-c="x">閉じる</button></div><div class="cb"></div>';root.appendChild(P);
+  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='x')cmpPanel(false);else if(b.dataset.c==='clr'){cmpVals[tab]={};const tb=$('.cb',P);tb.dataset.n='';cmpRefresh(P);}else if(b.dataset.c==='ai'){cmpPanel(false);aiPanel(true);askScreen(cmpText()?'私の実験値と理論値を比べて、誤差の大きさと、考えられる原因を教えてください。':'この画面で、実験値と理論値を比べるとき、どんな点に気をつければよいですか?');}});}
+ clearInterval(cmpTimer);if(open===false){P.hidden=true;return;}
+ aiPanel(false);P.hidden=false;const tb=$('.cb',P);tb.dataset.n='';cmpRefresh(P);cmpTimer=setInterval(()=>{if(P.hidden||root.hidden){clearInterval(cmpTimer);return;}cmpRefresh(P);},700);}
 /* ================= shell ================= */
 const TABS=[['circuit','回路','電気の流れ'],['atom','原子','原子のつくり'],['quake','地震','揺れの伝わり方'],['mol','分子','結びつき'],['state','三態','粒子の動き'],['wave','波','音・光・水'],['pend','振り子','力とエネルギー']];
-function show(t){tab=t;hist=[];{const P=root&&$('.aip',root);if(P){$('.ao',P).innerHTML='';if(!P.hidden)aiPanel(true);}}if(cur){cur();cur=null;}cancelAnimationFrame(raf);const m=$('.main');m.innerHTML='';root.querySelectorAll('.tabs .b').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+function show(t){tab=t;hist=[];try{const Q=root&&$('.cmp',root);if(Q&&!Q.hidden)setTimeout(()=>{const tb=$('.cb',Q);tb.dataset.n='';cmpRefresh(Q);},50);}catch(e){}{const P=root&&$('.aip',root);if(P){$('.ao',P).innerHTML='';if(!P.hidden)aiPanel(true);}}if(cur){cur();cur=null;}cancelAnimationFrame(raf);const m=$('.main');m.innerHTML='';root.querySelectorAll('.tabs .b').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  cur=({circuit:circuit,atom:atom,quake:quake,mol:mol,state:state,wave:wave,pend:pend})[t](m);}
 function open(t){css();
  if(!root){root=document.createElement('div');root.id='aeviz';root.hidden=true;
-  root.innerHTML='<div class="bar"><h2>視覚化体験</h2><button class="b pri" data-x="ai">この画面のAIに聞く</button><button class="b" data-x="close">閉じる</button></div><div class="tabs">'+TABS.map(x=>'<button class="b" data-t="'+x[0]+'">'+x[1]+'<small class="mut">　'+x[2]+'</small></button>').join('')+'</div><div class="main"></div>';
+  root.innerHTML='<div class="bar"><h2>視覚化体験</h2><button class="b" data-x="cmp">実験と理論の比較</button><button class="b pri" data-x="ai">この画面のAIに聞く</button><button class="b" data-x="close">閉じる</button></div><div class="tabs">'+TABS.map(x=>'<button class="b" data-t="'+x[0]+'">'+x[1]+'<small class="mut">　'+x[2]+'</small></button>').join('')+'</div><div class="main"></div>';
   document.body.appendChild(root);
-  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='ai'){aiPanel(true);}else if(b.dataset.x==='close'){aiPanel(false);root.hidden=true;if(cur){cur();cur=null;}cancelAnimationFrame(raf);}else if(b.dataset.t)show(b.dataset.t);});}
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='cmp'){cmpPanel(true);}else if(b.dataset.x==='ai'){cmpPanel(false);aiPanel(true);}else if(b.dataset.x==='close'){aiPanel(false);cmpPanel(false);root.hidden=true;if(cur){cur();cur=null;}cancelAnimationFrame(raf);}else if(b.dataset.t)show(b.dataset.t);});}
  root.hidden=false;show(t||tab);}
 return{open};
 })();
