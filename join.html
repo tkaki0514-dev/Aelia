@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KVLpc5uETcT25ruvVAD30TNyxbSZ3+52SG/1LbcJGDM=' 'sha256-ElI/p6NyQn097W7Glnd9ASSsRdGmd93azK2EL8D3uuc='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KSq6GmCgf1fnzgrKL6m5gj/Oz+dwM8zky7+jtWmHY7c=' 'sha256-xCvDamBAcCFnNz5hUJuJ62IXVyTCJxEdn/5nbxhUuZs='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -9,7 +9,7 @@ var S={booted:false,n:0,t0:Date.now(),shown:false};
 function keys(){var k=[];try{for(var i=0;i<localStorage.length;i++){var x=localStorage.key(i);if(/^aelia/i.test(x))k.push(x);}}catch(e){}return k;}
 function backup(){try{var d={};keys().forEach(function(k){if(/\.ai(\.|$)|apikey/i.test(k))return;d[k]=localStorage.getItem(k);});
  var b=new Blob([JSON.stringify({app:'Aelia',v:1,at:new Date().toISOString(),data:d})],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aelia-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);return true;}catch(e){return false;}}
-function restore(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result));if(!j||j.app!=='Aelia'||typeof j.data!=='object')throw 0;var n=0;Object.keys(j.data).forEach(function(k){if(/^aelia\./i.test(k)&&!/\.ai(\.|$)|apikey/i.test(k)&&typeof j.data[k]==='string'&&j.data[k].length<8e6){localStorage.setItem(k,j.data[k]);n++;}});res(n);}catch(e){res(-1);}};r.onerror=function(){res(-1);};r.readAsText(file);});}
+function restore(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result));if(!j||j.app!=='Aelia'||typeof j.data!=='object')throw 0;var n=0;Object.keys(j.data).forEach(function(k){if(/^aelia\./i.test(k)&&!/\.ai(\.|$)|apikey/i.test(k)&&typeof j.data[k]==='string'&&k.length<80&&j.data[k].length<8e6){try{var q=JSON.parse(j.data[k]);if(q===null||typeof q==='function')throw 0;}catch(e0){if(j.data[k].charAt(0)==='{'||j.data[k].charAt(0)==='[')return;}localStorage.setItem(k,j.data[k]);n++;}});res(n);}catch(e){res(-1);}};r.onerror=function(){res(-1);};r.readAsText(file);});}
 function reset(){try{keys().forEach(function(k){if(!/\.ai(\.|$)|apikey/i.test(k))localStorage.removeItem(k);});}catch(e){}
  var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));}catch(e){}
  try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));}catch(e){}
@@ -654,7 +654,7 @@ const AeliaNet=(function(){
   async function join(name,brokers){
     const me=rid(),L={};let conn=null,closed=false;
     const dispatch=(topic,data,peer,isMe)=>{(L[topic]||[]).forEach(fn=>{try{fn({peer,isMe,sameTab:isMe,topic,data});}catch(_){}});};
-    const onmsg=txt=>{let m;try{m=JSON.parse(txt);}catch(_){return;}if(!m||m.p===me||typeof m.t!=='string')return;dispatch(m.t,m.d,m.p,false);};
+    let _fc=0,_ft=0;const onmsg=txt=>{const _n=Date.now();if(_n-_ft>1000){_ft=_n;_fc=0;}if(++_fc>600||typeof txt!=='string'||txt.length>2e6)return;let m;try{m=JSON.parse(txt);}catch(_){return;}if(!m||m.p===me||typeof m.t!=='string')return;dispatch(m.t,m.d,m.p,false);};
     const topic='aelia1/'+name;
     conn=await connect(topic,onmsg,brokers);
     const reconnect=async()=>{for(let k=0;k<8&&!closed;k++){await new Promise(r=>setTimeout(r,1500+k*700));if(closed)return;try{const c=await connect(topic,onmsg,brokers);if(closed){c.close();return;}conn=c;c.onclose=reconnect;return;}catch(_){}}};

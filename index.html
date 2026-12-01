@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KVLpc5uETcT25ruvVAD30TNyxbSZ3+52SG/1LbcJGDM=' 'sha256-7Y9ITpKyFGi/0V+c2+EKoffC61fvbw5/+lvRW5tcfLk='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KSq6GmCgf1fnzgrKL6m5gj/Oz+dwM8zky7+jtWmHY7c=' 'sha256-J73RS8L4fSCOzsQXd+adzh+Y+kjtMNoyb7Gmrg/Svlo='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -11,7 +11,7 @@ var S={booted:false,n:0,t0:Date.now(),shown:false};
 function keys(){var k=[];try{for(var i=0;i<localStorage.length;i++){var x=localStorage.key(i);if(/^aelia/i.test(x))k.push(x);}}catch(e){}return k;}
 function backup(){try{var d={};keys().forEach(function(k){if(/\.ai(\.|$)|apikey/i.test(k))return;d[k]=localStorage.getItem(k);});
  var b=new Blob([JSON.stringify({app:'Aelia',v:1,at:new Date().toISOString(),data:d})],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aelia-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);return true;}catch(e){return false;}}
-function restore(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result));if(!j||j.app!=='Aelia'||typeof j.data!=='object')throw 0;var n=0;Object.keys(j.data).forEach(function(k){if(/^aelia\./i.test(k)&&!/\.ai(\.|$)|apikey/i.test(k)&&typeof j.data[k]==='string'&&j.data[k].length<8e6){localStorage.setItem(k,j.data[k]);n++;}});res(n);}catch(e){res(-1);}};r.onerror=function(){res(-1);};r.readAsText(file);});}
+function restore(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){try{var j=JSON.parse(String(r.result));if(!j||j.app!=='Aelia'||typeof j.data!=='object')throw 0;var n=0;Object.keys(j.data).forEach(function(k){if(/^aelia\./i.test(k)&&!/\.ai(\.|$)|apikey/i.test(k)&&typeof j.data[k]==='string'&&k.length<80&&j.data[k].length<8e6){try{var q=JSON.parse(j.data[k]);if(q===null||typeof q==='function')throw 0;}catch(e0){if(j.data[k].charAt(0)==='{'||j.data[k].charAt(0)==='[')return;}localStorage.setItem(k,j.data[k]);n++;}});res(n);}catch(e){res(-1);}};r.onerror=function(){res(-1);};r.readAsText(file);});}
 function reset(){try{keys().forEach(function(k){if(!/\.ai(\.|$)|apikey/i.test(k))localStorage.removeItem(k);});}catch(e){}
  var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));}catch(e){}
  try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));}catch(e){}
@@ -1777,7 +1777,7 @@ const AeliaNet=(function(){
   async function join(name,brokers){
     const me=rid(),L={};let conn=null,closed=false;
     const dispatch=(topic,data,peer,isMe)=>{(L[topic]||[]).forEach(fn=>{try{fn({peer,isMe,sameTab:isMe,topic,data});}catch(_){}});};
-    const onmsg=txt=>{let m;try{m=JSON.parse(txt);}catch(_){return;}if(!m||m.p===me||typeof m.t!=='string')return;dispatch(m.t,m.d,m.p,false);};
+    let _fc=0,_ft=0;const onmsg=txt=>{const _n=Date.now();if(_n-_ft>1000){_ft=_n;_fc=0;}if(++_fc>600||typeof txt!=='string'||txt.length>2e6)return;let m;try{m=JSON.parse(txt);}catch(_){return;}if(!m||m.p===me||typeof m.t!=='string')return;dispatch(m.t,m.d,m.p,false);};
     const topic='aelia1/'+name;
     conn=await connect(topic,onmsg,brokers);
     const reconnect=async()=>{for(let k=0;k<8&&!closed;k++){await new Promise(r=>setTimeout(r,1500+k*700));if(closed)return;try{const c=await connect(topic,onmsg,brokers);if(closed){c.close();return;}conn=c;c.onclose=reconnect;return;}catch(_){}}};
@@ -2041,7 +2041,7 @@ const AeliaShare=(function(){
     const badge=document.createElement('div');badge.className='sh-badge';badge.hidden=true;root.appendChild(badge);
     badge.addEventListener('click',()=>openShare());
     const upBadge=()=>{if(!R.role){badge.hidden=true;return;}badge.hidden=false;
-      badge.innerHTML='<i></i>'+(R.role==='host'?'つくった人・'+R.guests.size+'人つながり中':R.myName+'・つながり中');};
+      badge.innerHTML='<i></i>'+(R.role==='host'?'つくった人・'+R.guests.size+'人つながり中':String(R.myName).replace(/[&<>"']/g,'')+'・つながり中');};
 
     /* ----- modal ----- */
     function modal(html){const m=document.createElement('div');m.className='sh-modal';m.innerHTML='<div class="sh-box">'+html+'</div>';
@@ -2233,7 +2233,7 @@ const AeliaShare=(function(){
       if(R.role==='host'){const n=[...R.guests.values()].filter(g=>g.want).length;toast(n?n+'人が、あなたの画面を見ています（見るだけ）':'つながった人が「画面」を押すと、あなたの画面が見られます');return;}
       if(view)return;
       view=document.createElement('div');view.className='sh-view';
-      view.innerHTML='<header>'+R.hostName+' さんの画面 <small>見るだけ・さわれません</small><button type="button">とじる</button></header><div class="fr"><div data-w style="color:var(--ink2);font:700 14px var(--font)"><span class="sh-spin"></span>画面をまっています…</div><img alt="共有された画面" style="display:none"></div>';
+      view.innerHTML='<header>'+String(R.hostName).replace(/[&<>"']/g,'')+' さんの画面 <small>見るだけ・さわれません</small><button type="button">とじる</button></header><div class="fr"><div data-w style="color:var(--ink2);font:700 14px var(--font)"><span class="sh-spin"></span>画面をまっています…</div><img alt="共有された画面" style="display:none"></div>';
       viewImg=view.querySelector('img');viewImg.addEventListener('load',()=>{viewImg.style.display='';});
       view.querySelector('button').addEventListener('click',hideView);root.appendChild(view);
       R.watching=true;R.room.emit('ae-want',{v:1}).catch(()=>{});
@@ -3347,8 +3347,8 @@ const CSS=`
 #aeviz .bar h2{margin:0;font-size:17px;flex:1;min-width:90px;color:#26343a;font-weight:700;letter-spacing:normal}
 #aeviz .b{border:1px solid #cfdcea;background:#fbfdff;border-radius:12px;padding:8px 14px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 #aeviz .b.on{background:#e3efff;border-color:#4f8dff;font-weight:700}#aeviz .b.pri{background:linear-gradient(120deg,#ffc98a,#ff9eb5);border-color:transparent;color:#4a1d2c;font-weight:700}
-#aeviz .tabs{display:flex;gap:6px;padding:8px 12px;background:#eef5fc;border-bottom:1px solid #dbe6ef}
-#aeviz .tabs .b{flex:1;justify-content:center}
+#aeviz .tabs{overflow-x:auto;display:flex;gap:6px;padding:8px 12px;background:#eef5fc;border-bottom:1px solid #dbe6ef}
+#aeviz .tabs .b{flex:1 0 auto;justify-content:center;white-space:nowrap}
 #aeviz .main{flex:1;min-height:0;display:flex;flex-direction:column}
 #aeviz .stage{flex:1;min-height:0;position:relative;background:linear-gradient(#fdfeff,#eef4fa)}
 #aeviz canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -3549,10 +3549,128 @@ function quake(box){
  text();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
 }
 
+/* ================= 粒子(三態) ================= */
+function state(box){
+ const st={T:20,sub:0,P:[]};const N=70;
+ for(let i=0;i<N;i++)st.P.push({x:Math.random(),y:Math.random(),vx:Math.random()-.5,vy:Math.random()-.5});
+ box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row"><label class="rg"><span>温度</span><input type="range" id="st" min="-50" max="150" step="1" value="20"><b id="stv" style="width:56px">20℃</b></label></div><div class="row"><button class="b" data-q="-50">氷(−20℃)</button><button class="b" data-q="20">水(20℃)</button><button class="b" data-q="120">水蒸気(120℃)</button></div><div class="info" id="sti"></div></div>';
+ const cv=$('canvas',box),inf=$('#sti',box),sl=$('#st',box);
+ const phase=T=>T<=0?0:T<100?1:2;
+ function text(){const T=st.T,p=phase(T);inf.innerHTML='';
+  const L=['温度 '+T+'℃ → '+['固体(氷)','液体(水)','気体(水蒸気)'][p]+'。粒子の動きの激しさが温度のあらわれです。'];
+  L.push(['固体では、粒子はきちんと並んで、その場でふるえるだけ。形が変わりにくいのはこのためです。','液体では、粒子は近くにいながら、すべるように動きます。だから形が自由に変わります。','気体では、粒子はバラバラに速く飛び回り、すき間が大きくなります。体積が大きくふえます。'][p]);
+  if(T===0)L.push('0℃ちょうどは、氷がとけている間は温度が上がりません。熱は「粒子をはなすこと」に使われるからです(融解熱)。');
+  if(T===100)L.push('100℃では、水が水蒸気に変わる間、温度は上がりません(蒸発熱)。');
+  L.forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});}
+ sl.oninput=()=>{st.T=+sl.value;$('#stv',box).textContent=st.T+'℃';text();};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;sl.value=b.dataset.q;sl.oninput();});
+ let t0=0;
+ function loop(ts){const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);const dt=Math.min(.05,(ts-t0)/1000||0);t0=ts;
+  const T=st.T,p=phase(T),heat=clamp((T+50)/200,0,1);
+  const bx=w*.1,by=h*.08,bw=w*.8,bh=h*.8;
+  c.fillStyle=p===0?'#e6f3ff':p===1?'#d7ecff':'#fbf3f0';c.fillRect(bx,by,bw,bh);c.strokeStyle='#8aa';c.lineWidth=3;c.strokeRect(bx,by,bw,bh);
+  const sp=p===0?0.02+heat*0.06:p===1?0.25+heat*0.2:0.8+heat*0.7;
+  const cols=Math.ceil(Math.sqrt(N*bw/bh)),rows=Math.ceil(N/cols);
+  st.P.forEach((q,i)=>{
+   let px,py;
+   if(p===0){const gx=i%cols,gy=Math.floor(i/cols);const ox=bx+bw*.15+gx*(bw*.7/cols),oy=by+bh*.55+gy*(bh*.4/rows);q.a=(q.a||0)+dt*30;px=ox+Math.cos(q.a+i)*3*(0.5+heat*2);py=oy+Math.sin(q.a*1.3+i)*3*(0.5+heat*2);q.x=(px-bx)/bw;q.y=(py-by)/bh;}
+   else{const top=p===1?0.45:0;q.vx+=(Math.random()-.5)*dt*4;q.vy+=(Math.random()-.5)*dt*4;const m=Math.hypot(q.vx,q.vy)||1;q.vx=q.vx/m*sp;q.vy=q.vy/m*sp;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    if(q.x<.02){q.x=.02;q.vx=Math.abs(q.vx);}if(q.x>.98){q.x=.98;q.vx=-Math.abs(q.vx);}if(q.y<top+.02){q.y=top+.02;q.vy=Math.abs(q.vy);}if(q.y>.98){q.y=.98;q.vy=-Math.abs(q.vy);}
+    px=bx+q.x*bw;py=by+q.y*bh;}
+   c.fillStyle='hsl('+(220-heat*200)+',85%,'+(p===0?55:58)+'%)';c.beginPath();c.arc(px,py,7,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(px-2,py-2,2,0,7);c.fill();});
+  c.fillStyle='#26343a';c.font='bold 14px sans-serif';c.fillText(['固体','液体','気体'][p]+'  '+T+'℃',bx+8,by+20);
+  raf=requestAnimationFrame(loop);}
+ text();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}
+
+/* ================= 波(音・光・水) ================= */
+function wave(box){
+ const st={f:2,A:60,sp:120,two:false,f2:3,t:0};
+ box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row"><label class="rg"><span>振動数(高さ)</span><input type="range" id="wf" min="1" max="6" step="0.5" value="2"><b id="wfv" style="width:50px">2Hz</b></label><label class="rg"><span>振れはば(大きさ)</span><input type="range" id="wa" min="10" max="90" step="5" value="60"><b id="wav" style="width:50px">60</b></label></div><div class="row"><button class="b" id="w2">もう1つ波を重ねる: しない</button></div><div class="info" id="wi"></div></div>';
+ const cv=$('canvas',box),inf=$('#wi',box);
+ function text(){const v=st.sp/100,lam=(v/st.f);inf.innerHTML='';
+  const L=['波の速さ = 振動数 × 波長。いまは 速さ '+v.toFixed(1)+' ＝ '+st.f+'Hz × 波長 '+lam.toFixed(2)+'。'];
+  L.push('振動数が大きいほど波長は短くなり、音なら「高い音」、光なら色が青い方に近づきます。振れはばが大きいほど、音は「大きい音」、光は「明るい光」です。');
+  if(st.two)L.push('2つの波が重なると、山と山は強め合い、山と谷は弱め合います(重ね合わせ)。ノイズキャンセリングイヤホンは、この弱め合いを使っています。');
+  L.forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});}
+ $('#wf',box).oninput=e=>{st.f=+e.target.value;$('#wfv',box).textContent=st.f+'Hz';text();};
+ $('#wa',box).oninput=e=>{st.A=+e.target.value;$('#wav',box).textContent=st.A;};
+ $('#w2',box).onclick=e=>{st.two=!st.two;e.target.textContent='もう1つ波を重ねる: '+(st.two?'する(緑)':'しない');text();};
+ let t0=0;
+ function loop(ts){const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);st.t=ts/1000;
+  const k=Math.min(w/640,1.2),A=st.A*Math.min(1,h/360);const lam=st.sp/st.f*1.6;const mid=st.two?h*.22:h*.34;
+  const y=(x,f,ph)=>Math.sin(2*Math.PI*(x/(st.sp/f*1.6)-f*st.t*.6+ph));
+  const line=(y0,fn,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw||3;c.beginPath();for(let x=0;x<=w;x+=3){const yy=y0-fn(x)*A*.5;x?c.lineTo(x,yy):c.moveTo(x,yy);}c.stroke();};
+  c.strokeStyle='#e4ebf3';c.lineWidth=1;
+  line(mid,x=>y(x,st.f,0),'#1d6bff',3);
+  c.fillStyle='#546a85';c.font='12px sans-serif';c.fillText('波 1(青)',10,mid-A*.5-8);
+  // wavelength marker
+  c.strokeStyle='#e5484d';c.lineWidth=2;c.beginPath();c.moveTo(20,mid+A*.5+14);c.lineTo(20+lam,mid+A*.5+14);c.stroke();c.fillStyle='#e5484d';c.fillText('波長',20+lam/2-12,mid+A*.5+28);
+  if(st.two){line(h*.5,x=>y(x,st.f2,0),'#22a06b',3);c.fillStyle='#546a85';c.fillText('波 2(緑)',10,h*.5-A*.5-8);
+   line(h*.78,x=>(y(x,st.f,0)+y(x,st.f2,0))/2*1,'#e5484d',3);c.fillText('重ね合わせ(赤)',10,h*.78-A*.5-8);}
+  // particle that bobs
+  const px=w*.8,py=mid-y(px,st.f,0)*A*.5;c.fillStyle='#ff9d2e';c.beginPath();c.arc(px,py,8,0,7);c.fill();c.fillStyle='#26343a';c.fillText('波が進んでも、ういている物は上下するだけ',px-200,mid+A*.5+50>h-10?h-10:mid+A*.5+50);
+  raf=requestAnimationFrame(loop);}
+ text();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}
+
+/* ================= 振り子(力とエネルギー) ================= */
+function pend(box){
+ const st={L:1.5,g:9.8,th:0.9,w:0,m:1,run:true,tr:[]};
+ box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row"><label class="rg"><span>ひもの長さ</span><input type="range" id="pl" min="0.5" max="3" step="0.1" value="1.5"><b id="plv" style="width:50px">1.5m</b></label><label class="rg"><span>重力の強さ</span><input type="range" id="pg" min="1.6" max="25" step="0.1" value="9.8"><b id="pgv" style="width:64px">9.8</b></label></div><div class="row"><button class="b" data-g="1.6">月(1.6)</button><button class="b" data-g="9.8">地球(9.8)</button><button class="b" data-g="24.8">木星(24.8)</button><button class="b" id="pr">リセット</button></div><div class="info" id="pi"></div></div>';
+ const cv=$('canvas',box),inf=$('#pi',box);
+ const text=()=>{const T=2*Math.PI*Math.sqrt(st.L/st.g);inf.innerHTML='';['1往復の時間(周期) T = 2π√(L÷g) ＝ '+T.toFixed(2)+' 秒。ひもが長いほど、重力が弱いほどゆっくり。おもりの重さは関係しません。','位置エネルギー(青)と運動エネルギー(オレンジ)は、たがいに入れかわり、合計(緑)はほぼ一定です(エネルギー保存)。いちばん下でいちばん速くなります。'].forEach(t=>{const d=document.createElement('div');d.textContent=t;inf.appendChild(d);});};
+ $('#pl',box).oninput=e=>{st.L=+e.target.value;$('#plv',box).textContent=st.L+'m';text();};
+ $('#pg',box).oninput=e=>{st.g=+e.target.value;$('#pgv',box).textContent=st.g.toFixed(1);text();};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){st.g=+b.dataset.g;$('#pg',box).value=st.g;$('#pgv',box).textContent=st.g.toFixed(1);text();}});
+ $('#pr',box).onclick=()=>{st.th=0.9;st.w=0;st.tr=[];};
+ let t0=0;
+ function loop(ts){const dt=Math.min(.03,(ts-t0)/1000||0);t0=ts;for(let i=0;i<4;i++){const a=-st.g/st.L*Math.sin(st.th);st.w+=a*dt/4;st.th+=st.w*dt/4;}
+  const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  const ox=w*.5,oy=h*.08,len=Math.min(h*.62,w*.4)*(st.L/3*0.6+0.4);const bx=ox+Math.sin(st.th)*len,by=oy+Math.cos(st.th)*len;
+  c.strokeStyle='#e0e8f0';c.setLineDash([5,5]);c.beginPath();c.moveTo(ox,oy);c.lineTo(ox,oy+len+30);c.stroke();c.setLineDash([]);
+  c.strokeStyle='#3a4a55';c.lineWidth=2.5;c.beginPath();c.moveTo(ox,oy);c.lineTo(bx,by);c.stroke();c.fillStyle='#6b7a88';c.fillRect(ox-40,oy-8,80,8);
+  c.fillStyle='#ff6f61';c.beginPath();c.arc(bx,by,18,0,7);c.fill();
+  // force arrows: gravity and tension
+  const ar=(x,y,dx,dy,col,l)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx-9*Math.cos(a-.4),y+dy-9*Math.sin(a-.4));c.lineTo(x+dx-9*Math.cos(a+.4),y+dy-9*Math.sin(a+.4));c.fill();c.font='12px sans-serif';c.fillText(l,x+dx+6,y+dy+4);};
+  const F=clamp(st.g*3,10,70);ar(bx,by,0,F,'#1d6bff','重力');
+  const Tn=st.g*Math.cos(st.th)+st.L*st.w*st.w;const tl=clamp(Tn*3,10,90);ar(bx,by,-Math.sin(st.th)*tl,-Math.cos(st.th)*tl,'#22a06b','ひもの力');
+  // energy bars
+  const hgt=st.L*(1-Math.cos(st.th)),v2=(st.L*st.w)**2/2,Pe=st.g*hgt,Ke=v2,Et=st.g*st.L*(1-Math.cos(0.9));
+  const bxx=w-80,byy=h-30,sc=(h*.5)/Math.max(Et,0.1);
+  [['位置',Pe,'#4f8dff'],['運動',Ke,'#ff9d2e'],['合計',Pe+Ke,'#22a06b']].forEach(([n,v,col],i)=>{c.fillStyle=col;const bh=Math.min(h*.6,v*sc);c.fillRect(bxx-i*26-(2-i)*0,byy-bh,20,bh);c.fillStyle='#546a85';c.font='11px sans-serif';c.fillText(n,bxx-i*26,byy+14);});
+  raf=requestAnimationFrame(loop);}
+ text();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}
+
+/* ================= 分子(結びつき) ================= */
+const MOL={
+ h2o:{n:'水 H₂O',a:[['O',0,0,'#e5484d',26],['H',-52,40,'#9aa4b2',16],['H',52,40,'#9aa4b2',16]],b:[[0,1,1],[0,2,1]],t:'酸素1個に水素2個。電子をおたがいに出し合って共有する「共有結合」です。形は曲がった「く」の字で、そのため水は電気的にかたより(極性)、いろいろな物をよくとかします。'},
+ co2:{n:'二酸化炭素 CO₂',a:[['C',0,0,'#3a4a55',22],['O',-70,0,'#e5484d',26],['O',70,0,'#e5484d',26]],b:[[0,1,2],[0,2,2]],t:'炭素1個に酸素2個。炭素と酸素は電子を2組ずつ共有する「二重結合」。形は一直線で、かたよりが打ち消し合います。'},
+ ch4:{n:'メタン CH₄',a:[['C',0,0,'#3a4a55',22],['H',-52,-46,'#9aa4b2',16],['H',52,-46,'#9aa4b2',16],['H',-52,46,'#9aa4b2',16],['H',52,46,'#9aa4b2',16]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],t:'炭素1個に水素4個。実際は立体で、4本の結びつきが正四面体の頂点にのびます(ここでは平面に表示)。都市ガスの主成分です。'},
+ o2:{n:'酸素 O₂',a:[['O',-34,0,'#e5484d',26],['O',34,0,'#e5484d',26]],b:[[0,1,2]],t:'酸素どうしが二重結合でつながった分子。空気の約2割をしめ、私たちの呼吸に使われます。'},
+ nacl:{n:'塩化ナトリウム(食塩) NaCl',a:[['Na⁺',-42,0,'#ff9d2e',22],['Cl⁻',42,0,'#22a06b',28]],b:[[0,1,0]],t:'ナトリウムが電子を1個、塩素にわたして、＋と－のイオンになり、電気の引き合い(イオン結合)でくっつきます。これは分子ではなく、結晶として並んでいます。'}
+};
+function mol(box){
+ const st={k:'h2o',t:0};
+ box.innerHTML='<div class="stage"><canvas></canvas></div><div class="ctl"><div class="row" id="mb"></div><div class="info" id="mi"></div></div>';
+ const cv=$('canvas',box),mb=$('#mb',box),inf=$('#mi',box);
+ function ui(){mb.innerHTML='';Object.keys(MOL).forEach(k=>{const b=document.createElement('button');b.className='b'+(k===st.k?' on':'');b.textContent=MOL[k].n;b.onclick=()=>{st.k=k;ui();};mb.appendChild(b);});inf.textContent=MOL[st.k].t;}
+ function loop(ts){const {c,w,h,d}=fit(cv);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);st.t=ts/1000;const m=MOL[st.k],s=Math.min(w/320,h/220)*1.2;
+  c.save();c.translate(w/2,h/2);c.scale(s,s);
+  const P=m.a.map((a,i)=>[a[1]+Math.sin(st.t*3+i*2)*2.5,a[2]+Math.cos(st.t*2.6+i*3)*2.5]);
+  m.b.forEach(([i,j,o])=>{const A=P[i],B=P[j];if(!o){c.strokeStyle='#bcd';c.setLineDash([4,4]);c.lineWidth=2;c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();c.setLineDash([]);return;}
+   const dx=B[1]-A[1],dy=A[0]-B[0],l=Math.hypot(dx,dy)||1;for(let q=0;q<o;q++){const off=(q-(o-1)/2)*7;c.strokeStyle='#52606b';c.lineWidth=4;c.beginPath();c.moveTo(A[0]+dx/l*off,A[1]+dy/l*off);c.lineTo(B[0]+dx/l*off,B[1]+dy/l*off);c.stroke();}});
+  m.a.forEach((a,i)=>{c.fillStyle=a[3];c.beginPath();c.arc(P[i][0],P[i][1],a[4],0,7);c.fill();c.fillStyle='#fff';c.font='bold 16px sans-serif';c.textAlign='center';c.fillText(a[0],P[i][0],P[i][1]+5);});
+  c.restore();c.textAlign='start';c.fillStyle='#26343a';c.font='bold 16px sans-serif';c.fillText(m.n,14,26);
+  raf=requestAnimationFrame(loop);}
+ ui();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}
+
 /* ================= shell ================= */
-const TABS=[['circuit','回路','電気の流れ'],['atom','原子','原子のつくり'],['quake','地震','揺れの伝わり方']];
+const TABS=[['circuit','回路','電気の流れ'],['atom','原子','原子のつくり'],['quake','地震','揺れの伝わり方'],['mol','分子','結びつき'],['state','三態','粒子の動き'],['wave','波','音・光・水'],['pend','振り子','力とエネルギー']];
 function show(t){tab=t;if(cur){cur();cur=null;}cancelAnimationFrame(raf);const m=$('.main');m.innerHTML='';root.querySelectorAll('.tabs .b').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- cur=({circuit:circuit,atom:atom,quake:quake})[t](m);}
+ cur=({circuit:circuit,atom:atom,quake:quake,mol:mol,state:state,wave:wave,pend:pend})[t](m);}
 function open(t){css();
  if(!root){root=document.createElement('div');root.id='aeviz';root.hidden=true;
   root.innerHTML='<div class="bar"><h2>視覚化体験</h2><button class="b" data-x="close">閉じる</button></div><div class="tabs">'+TABS.map(x=>'<button class="b" data-t="'+x[0]+'">'+x[1]+'<small class="mut">　'+x[2]+'</small></button>').join('')+'</div><div class="main"></div>';
