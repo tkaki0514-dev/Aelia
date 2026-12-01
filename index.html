@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-fAAIges6p0kaj9wu6d9QMftIgznrDcatB//9YRmyGRs='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-iTWJ0RmY8rgCUosEWazNpqpkcfqx2buUb55kMnpnkes='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -3757,14 +3757,16 @@ const AeliaHome=(function(){
 @media(max-width:480px){#aeabout .hd{padding:24px 20px 18px}#aeabout .bd{padding:4px 18px 22px}}`;document.head.appendChild(st);}
     const m=document.createElement('div');m.id='aeabout';
     const cards=[['#4f8dff','三次元黒板','立体的な黒板に、書いたり、描いたり、動かしたりすることができます。'],['#ff8fb1','スライド','動きのあるスライドを、自由に作成することができます。'],['#22a06b','解説AI','文章・図・数式・身近な例など、お好みの形で解説いたします。'],['#ff9d2e','単語マップ','言葉を入力すると、関連する言葉を次々とつなげて表示いたします。'],['#8b6cff','視覚化体験','回路・原子・分子・地震・波などを動かしながら、仕組みを学べます。'],['#2bb3c0','QR連動','QRコードで他の端末とつながり、作品を見せ合うことができます。']];
-    const safe=[['データは端末の中に','作成した内容は、基本的にお使いの端末の中に保存されます。運営側のサーバーに集めることはございません。'],['共有は暗号化して、見るだけ','QRコードでつないだ際の通信の内容は暗号化されます。つながった方には「見るだけ」の権限でお見せするため、内容を書き換えられる心配はございません。'],['入室コードによる保護','共有に入るには入室コードが必要です。コードを何度も間違えた場合には、一時的に受け付けを止める仕組みも備えています。'],['不正な読み込みの制限','許可していない場所からの読み込みや実行を制限し、外部から不正なプログラムが入り込みにくいようにしています。'],['不具合のときも安心','不具合が続いた場合は、案内を表示いたします。「データをバックアップ保存」で控えを残しておけば、あとから復元できます。'],['AIの設定キーの扱い','AIの設定キーは端末の中だけに保存され、バックアップのファイルには含まれません。']];
+    const data=[['端末の中に保存','黒板・スライド・設定などは、お使いの端末の中(ブラウザの保存領域)に保存されます。このアプリ専用のサーバーに、お客様のデータを集めることはございません。'],['バックアップはご自身で管理','「データをバックアップ保存」で、端末の中のデータをファイルとして保存できます。ファイルの保管は、お客様ご自身でお願いいたします。AIの設定キーは、バックアップには含まれません。'],['外部サービスへの送信','AIの解説をお使いになる際は、入力した内容が、お選びいただいたAIの提供元に送信されます。単語マップでは、入力した言葉を百科事典(ウィキペディア)に問い合わせます。文字のデザイン(フォント)は、外部の配信元から読み込みます。']];
+    const safe=[['入室コードで保護','QRコードでつなぐ際は、入室コードを入力した方だけが参加できます。'],['閲覧のみの設定','つながった方には「見るだけ」の権限でお見せします。参加者が、あなたの黒板やスライドを書き換えることはできません。'],['通信の暗号化','共有する画面やスライドなどの内容は、暗号化して送信されます。なお、通信は公開の中継サーバーを経由いたします。']];
     m.innerHTML='<div class="ab" role="dialog" aria-label="アプリ概要">'
     +'<div class="hd"><h2>Aelia</h2><div class="sub">Ver.1.3 ・ アプリ概要</div><p>Aelia(アエリア)は、立体的な黒板を中心に、「書く」「伝える」「学ぶ」を一つにまとめた学習アプリでございます。<br>インストールは不要で、ブラウザですぐにお使いいただけます。ホーム画面に追加すれば、アプリのようにもご利用いただけます。</p></div>'
     +'<div class="bd">'
     +'<div class="sec"><h3>主な機能</h3><div class="g">'+cards.map(c=>'<div class="c"><b><i style="background:'+c[0]+'"></i>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('')+'</div></div>'
     +'<div class="sec"><h3>特長</h3><span class="pill">登録は不要</span><span class="pill">ブラウザだけで動作</span><span class="pill">日本語で表示</span><span class="pill">バックアップと復元に対応</span></div>'
-    +'<div class="sec"><h3>安心してお使いいただくために</h3><div class="sf">'+safe.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
-    +'<div class="sec"><div class="note"><b>ご注意</b><br>AIの機能をお使いになる際は、入力した内容が、お選びいただいたAIの提供元に送信されます。個人情報や大切な情報は、入力なさらないようお願いいたします。<br>安全のための仕組みの細かな内容は、守りを保つため、公開しておりません。あらかじめご了承ください。</div></div>'
+    +'<div class="sec"><h3>データの取り扱い</h3><div class="sf">'+data.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
+    +'<div class="sec"><h3>QR共有の安全について</h3><div class="sf">'+safe.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
+    +'<div class="sec"><div class="note"><b>ご注意</b><br>AIの機能では、個人情報や大切な情報を入力なさらないようお願いいたします。<br>入室コードは、お知らせしたい方だけにお伝えください。<br>安全のための仕組みの細かな内容は、守りを保つため、公開しておりません。あらかじめご了承ください。</div></div>'
     +'<button type="button" class="x">閉じる</button></div></div>';
     document.body.appendChild(m);
     const close=()=>{m.remove();document.removeEventListener('keydown',kd);};const kd=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',kd);
