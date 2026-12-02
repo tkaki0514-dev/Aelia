@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-Mu8x4fC105OVfNNmCsX/Ov9UntgMDr5GANYFdT37BEM='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-1z51q+0GH+oq+4B0mmuUUiMIOLcni9p0hX9+MjGH+Ag='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -3349,16 +3349,26 @@ async function builtinAI(prompt){
  try{if(!('LanguageModel' in self))return null;const opt={expectedOutputs:[{type:'text',languages:['ja']}]};
   if(await LanguageModel.availability(opt)!=='available')return null;
   const s=await LanguageModel.create(opt);const t=await s.prompt(prompt);try{s.destroy();}catch(e){}return t||null;}catch(e){return null;}}
+const SYS='あなたは、理科・数学・情報などを日本語でていねいに教える先生です。次の決まりを必ず守ってください。\n・事実として確かなことだけを書く。数値・式・用語は正確に。自信のないことや与えられていない情報は、推測で作らず「わかりません」「ここは確認が必要です」と書く。\n・まず結論を一文で述べ、そのあとに理由(原理)と、身近な例を添える。\n・専門用語には、短い言いかえを付ける。式は記号の意味も書く。\n・質問が曖昧なときは、もっとも自然な解釈で答え、その解釈を一言添える。\n・指示された形式や文字数を守る。前置きや自己紹介、宣伝文は書かない。';
+const cleanAI=t=>String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/\n+\s*-{3,}\s*\n+\s*\**\s*(Support Pollinations|Sponsor|Powered by Pollinations|\[?Ad\]?)[\s\S]*$/i,'').trim();
 async function freeAI(prompt){
- let r;try{r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}]})});}
- catch(e){throw Object.assign(new Error('net'),{text:'無料AIにつながれませんでした。ネットにつないでいるか確認して、もう一度ためしてね。'});}
+ const body=JSON.stringify({model:'openai',temperature:0.4,messages:[{role:'system',content:SYS},{role:'user',content:prompt}]});
+ let r,err=null;
+ for(let k=0;k<2;k++){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+  try{r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:body,signal:ac.signal});clearTimeout(tm);
+   if(r.status>=500&&k===0){await new Promise(o=>setTimeout(o,1200));continue;}err=null;break;}
+  catch(e){clearTimeout(tm);err=e;if(k===0)await new Promise(o=>setTimeout(o,1200));}}
+ if(err||!r)throw Object.assign(new Error('net'),{text:'無料AIにつながれませんでした。ネットにつないでいるか確認して、もう一度ためしてね。'});
  if(r.status===402||r.status===429)throw Object.assign(new Error('rate'),{text:'無料AIが混み合っています(30秒に1回までです)。少し待ってからもう一度ためしてね。'});
  if(!r.ok)throw Object.assign(new Error('http'),{text:'無料AIがエラーを返しました('+r.status+')。少し待ってからもう一度ためしてね。'});
- const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+ let j;try{j=await r.json();}catch(e){j=null;}
+ const t=cleanAI(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
  if(!t)throw Object.assign(new Error('empty'),{text:'うまく答えられませんでした。もう一度ためしてね。'});return t;}
 const askAI=async(prompt)=>{
- if(aiReady()){const r=await AeliaAI.sample([{role:'user',content:prompt}]);return r.text||'';}
- const b=await builtinAI(prompt);if(b)return b;
+ const full=SYS+'\n\n'+prompt;
+ if(aiReady()){const r=await AeliaAI.sample([{role:'user',content:full}]);return cleanAI(r.text||'');}
+ const b=await builtinAI(full);if(b)return cleanAI(b);
  return freeAI(prompt);};
 
 /* ================= 解説AI ================= */
