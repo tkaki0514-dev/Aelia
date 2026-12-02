@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-jJJAbfDjpta0Pl86mnYglQpyalmNuxn13MewiFrkUhQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-Z0I8F5s2A/ybeJDG8OU7ZkAvddSQw8e10k+PdSm3ceY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -4046,17 +4046,13 @@ const AeliaHome=(function(){
     {const st=document.createElement('style');st.id='aeabout-css';st.textContent=`
 #aeabout{position:fixed;inset:0;z-index:99999;background:rgba(28,42,68,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#26343a}
 #aeabout .ab{background:#fff;width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:28px;box-shadow:0 28px 80px rgba(30,60,120,.4);border:1px solid #e3ecf8;-webkit-overflow-scrolling:touch}
-#aeabout .hd{position:relative;overflow:hidden;padding:26px 28px 26px;text-align:center;background:radial-gradient(60% 80% at 15% 0,rgba(120,160,255,.55),transparent 70%),radial-gradient(60% 80% at 90% 100%,rgba(255,140,190,.45),transparent 70%),linear-gradient(160deg,#1f2c5c,#3a2f73 55%,#5a3a7e);border-radius:28px 28px 0 0}
-#aeabout .hd:before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 75%,#fff,transparent),radial-gradient(2px 2px at 55% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 62%,#fff,transparent),radial-gradient(2px 2px at 90% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 88%,#fff,transparent);opacity:.8;animation:aetw 3.2s ease-in-out infinite alternate}
-@keyframes aetw{from{opacity:.35}to{opacity:.95}}
-#aeabout .hd .lg{position:relative;display:block;width:min(340px,78%);height:auto;margin:-30px auto -28px;filter:drop-shadow(0 6px 22px rgba(160,190,255,.55)) brightness(1.04) saturate(1.1)}
+#aeabout .hd{position:relative;overflow:hidden;padding:30px 28px 22px;text-align:center;background:linear-gradient(135deg,#2b3868 0%,#3c4c8c 60%,#4d5fa6 100%);border-radius:28px 28px 0 0}
+#aeabout .hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+#aeabout .hd .lg{position:relative;display:block;width:min(340px,78%);height:auto;margin:-30px auto -28px;filter:drop-shadow(0 4px 14px rgba(20,30,70,.35)) brightness(1.08)}
 #aeabout .hd .sub{position:relative;margin-top:2px}
-#aeabout .hd p{position:relative;text-align:left}
-@media(prefers-reduced-motion:reduce){#aeabout .hd:before{animation:none}}
-#aeabout .hd h2{margin:0;font-size:32px;letter-spacing:.08em;font-weight:800;background:linear-gradient(90deg,#3f7bff,#ff6f9f);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
-#aeabout .hd .sub{margin-top:4px;font-size:12.5px;letter-spacing:.22em;color:#c9d4f5}
+#aeabout .hd .sub{margin-top:4px;font-size:12.5px;letter-spacing:.22em;color:#dbe3fb}
 #aeabout .hd p{margin:16px 0 0;font-size:15.5px;line-height:2;color:#eef1ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px}
-#aeabout .bd{padding:6px 28px 26px}
+#aeabout .ld{padding:26px 30px 6px;text-align:center}#aeabout .ld .tg{font-family:var(--serif,'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif);font-size:23px;font-weight:800;letter-spacing:.06em;line-height:1.6;color:#27346a}#aeabout .ld .tg em{font-style:normal;background:linear-gradient(transparent 62%,#ffd9e6 62%)}#aeabout .ld p{margin:14px auto 0;max-width:30em;font-size:14.5px;line-height:2.05;color:#4a5f75;text-align:left}#aeabout .ld .sp{margin:16px auto 0;max-width:30em;font-size:14px;line-height:1.95;color:#27346a;background:linear-gradient(120deg,#eef3ff,#fff1f6);border:1px solid #e1e8fb;border-radius:16px;padding:12px 16px;text-align:left}#aeabout .bd{padding:6px 28px 26px}
 #aeabout .sec{margin-top:26px}
 #aeabout .sec>h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;color:#22364f;letter-spacing:.04em}
 #aeabout .sec>h3:before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(#4f8dff,#ff8fb1)}
@@ -4083,19 +4079,20 @@ const AeliaHome=(function(){
 #aeabout .v ul{margin:8px 0 0;padding:0 0 0 1.2em}#aeabout .v li{font-size:13.5px;line-height:1.95;color:#4a5f75}
 @media(max-width:480px){#aeabout .hd{padding:24px 20px 18px}#aeabout .bd{padding:4px 18px 22px}}`;document.head.appendChild(st);}
     const m=document.createElement('div');m.id='aeabout';
-    const cards=[['#4f8dff','三次元黒板','立体的な黒板に、書いたり、描いたり、動かしたりすることができます。'],['#ff8fb1','スライド','動きのあるスライドを、自由に作成することができます。'],['#22a06b','解説AI','文章・図・数式・身近な例など、お好みの形で解説いたします。'],['#ff9d2e','単語マップ','言葉を入力すると、関連する言葉を次々とつなげて表示いたします。'],['#8b6cff','視覚化体験','回路・原子・分子・地震・波などを動かしながら、仕組みを学べます。'],['#2bb3c0','QR連動','QRコードで他の端末とつながり、作品を見せ合うことができます。']];
-    const data=[['端末の中に保存','黒板・スライド・設定などは、お使いの端末の中(ブラウザの保存領域)に保存されます。このアプリ専用のサーバーに、利用者のデータを集めることはございません。'],['バックアップはご自身で管理','「データをバックアップ保存」で、端末の中のデータをファイルとして保存できます。ファイルの保管は、利用者ご自身でお願いいたします。AIの設定キーは、バックアップには含まれません。'],['外部サービスへの送信','AIの解説をお使いになる際は、入力した内容が、お選びいただいたAIの提供元に送信されます。単語マップでは、入力した言葉を百科事典(ウィキペディア)に問い合わせます。文字のデザイン(フォント)は、外部の配信元から読み込みます。']];
-    const safe=[['入室コードで保護','QRコードでつなぐ際は、入室コードを入力した方だけが参加できます。'],['閲覧のみの設定','つながった方には「見るだけ」の権限でお見せします。参加者が、あなたの黒板やスライドを書き換えることはできません。'],['通信の暗号化','共有する画面やスライドなどの内容は、暗号化して送信されます。なお、通信は公開の中継サーバーを経由いたします。']];
-    const vers=[['Ver.1.3.0','現在のバージョン',['ホーム画面(黒板・スライド・解説AI・単語マップ・視覚化体験などへ、すぐ移動できます)','スライドの作成(文字・図形・マーク・背景・動き)と、QRでつながった人のスライドを見る機能(他の人のものは直せません)','解説AI(文章・図・数式・身近な例で解説)と、単語マップ','視覚化体験(回路・原子・地震・分子・三態・波・振り子)、専用AI、実験と理論の比較','アプリとして保存する機能、データのバックアップと復元']],['Ver.1.2.0','',['立体の星、メニュー2(保存履歴)、指2本でさわって削除','相手の画面を全画面で見る機能、AIをつながなくても計算や図形の質問に答える機能','QRからのかんたん参加、ムービーボタン']]];
+    const cards=[['#4f8dff','三次元黒板','立体的な黒板に、書いたり、描いたり、動かしたりできます。'],['#ff8fb1','スライド','動きのあるスライドを、自由に作成できます。'],['#22a06b','解説AI','文章・図・数式・身近な例など、好みの形で解説します。'],['#ff9d2e','単語マップ','言葉を入力すると、関連する言葉を次々とつなげて表示します。'],['#8b6cff','視覚化体験','回路・原子・分子・地震・波などを動かしながら、仕組みを学べます。'],['#2bb3c0','QR連動','QRコードで他の端末とつながり、作品を見せ合えます。']];
+    const data=[['端末の中に保存','黒板・スライド・設定などは、お使いの端末の中(ブラウザの保存領域)に保存されます。このアプリ専用のサーバーに、利用者のデータを集めることはありません。'],['バックアップは自分で管理','「データをバックアップ保存」で、端末の中のデータをファイルとして保存できます。ファイルの保管は、利用者自身でお願いします。AIの設定キーは、バックアップには含まれません。'],['外部サービスへの送信','AIの解説を使うときは、入力した内容が、選んだAIの提供元に送信されます。単語マップでは、入力した言葉を百科事典(ウィキペディア)に問い合わせます。文字のデザイン(フォント)は、外部の配信元から読み込みます。']];
+    const safe=[['入室コードで保護','QRコードでつなぐ際は、入室コードを入力した方だけが参加できます。'],['閲覧のみの設定','つながった方には「見るだけ」の権限でお見せします。参加者が、あなたの黒板やスライドを書き換えることはできません。'],['通信の暗号化','共有する画面やスライドなどの内容は、暗号化して送信されます。なお、通信は公開の中継サーバーを経由します。']];
+    const vers=[['Ver.1.3.0','現在のバージョン',['ホーム画面(黒板・スライド・解説AI・単語マップ・視覚化体験などへ、すぐ移動できます)','スライドの作成(文字・図形・マーク・背景・動き)と、QRでつながった人のスライドを見る機能(他の人のものは直せません)','解説AI(文章・図・数式・身近な例で解説)と、単語マップ','視覚化体験(回路・原子・地震・分子・三態・波・振り子)、専用AI、実験と理論の比較','アプリとして保存する機能、データのバックアップと復元','セキュリティの強化']],['Ver.1.2.0','',['立体の星、メニュー2(保存履歴)、指2本でさわって削除','相手の画面を全画面で見る機能、AIをつながなくても計算や図形の質問に答える機能','QRからのかんたん参加、ムービーボタン']]];
     m.innerHTML='<div class="ab" role="dialog" aria-label="アプリ概要">'
-    +'<div class="hd"><img class="lg" alt="Aelia" src="'+LOGO+'"><div class="sub">Ver.1.3.0 ・ アプリ概要</div><p>Aelia(アエリア)は、立体的な黒板を中心に、「書く」「伝える」「学ぶ」を一つにまとめた学習アプリでございます。<br>インストールは不要で、ブラウザですぐにお使いいただけます。ホーム画面に追加すれば、アプリのようにもご利用いただけます。</p></div>'
+    +'<div class="hd"><img class="lg" alt="Aelia" src="'+LOGO+'"><div class="sub">Ver.1.3.0 ・ アプリ概要</div></div>'
+    +'<div class="ld"><div class="tg">「<em>書く</em>」「<em>伝える</em>」「<em>学ぶ</em>」を、<br>ひとつに。</div><p>Aelia(アエリア)は、立体的な黒板を中心に、書く・伝える・学ぶをひとつにまとめた学習アプリです。インストールは不要で、ブラウザですぐに使えます。ホーム画面に追加すれば、アプリのように使うこともできます。</p><div class="sp">Aeliaは、学ぶ人と教える人の支援を目指しています。</div></div>'
     +'<div class="bd">'
     +'<div class="sec"><h3>主な機能</h3><div class="g">'+cards.map(c=>'<div class="c"><b><i style="background:'+c[0]+'"></i>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('')+'</div></div>'
     +'<div class="sec"><h3>バージョン</h3><div class="vr">'+vers.map((v,i)=>'<div class="v'+(i?'':' cur')+'"><b>'+v[0]+'</b>'+(v[1]?'<span class="tg">'+v[1]+'</span>':'')+'<ul>'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div><div style="font-size:13px;line-height:1.9;color:#51657a;margin-top:2px">インターネットにつながっているときにページを開くと、新しい内容に自動で切りかわります。</div></div>'
     +'<div class="sec"><h3>特長</h3><span class="pill">登録は不要</span><span class="pill">ブラウザだけで動作</span><span class="pill">日本語で表示</span><span class="pill">バックアップと復元に対応</span></div>'
     +'<div class="sec"><h3>データの取り扱い</h3><div class="sf">'+data.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
     +'<div class="sec"><h3>QR共有の安全について</h3><div class="sf">'+safe.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
-    +'<div class="sec"><div class="note"><b>ご注意</b><br>AIの機能では、個人情報や大切な情報を入力なさらないようお願いいたします。<br>入室コードは、お知らせしたい方だけにお伝えください。<br>安全のための仕組みの細かな内容は、守りを保つため、公開しておりません。あらかじめご了承ください。</div></div>'
+    +'<div class="sec"><div class="note"><b>ご注意</b><br>AIの機能では、個人情報や大切な情報を入力しないでください。<br>入室コードは、知らせたい方だけに伝えてください。<br>安全のための仕組みの細かな内容は、守りを保つため、公開していません。ご了承ください。</div></div>'
     +'<button type="button" class="x">閉じる</button></div></div>';
     document.body.appendChild(m);
     const close=()=>{m.remove();document.removeEventListener('keydown',kd);};const kd=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',kd);
