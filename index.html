@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-Z0I8F5s2A/ybeJDG8OU7ZkAvddSQw8e10k+PdSm3ceY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-tc0B+Jf+q9gTkRzD2dkCaNBV0VdJqXPETs/4KcII0BY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -4045,19 +4045,19 @@ const AeliaHome=(function(){
     const old=document.getElementById('aeabout-css');if(old)old.remove();
     {const st=document.createElement('style');st.id='aeabout-css';st.textContent=`
 #aeabout{position:fixed;inset:0;z-index:99999;background:rgba(28,42,68,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#26343a}
-#aeabout .ab{background:#fff;width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:28px;box-shadow:0 28px 80px rgba(30,60,120,.4);border:1px solid #e3ecf8;-webkit-overflow-scrolling:touch}
-#aeabout .hd{position:relative;overflow:hidden;padding:30px 28px 22px;text-align:center;background:linear-gradient(135deg,#2b3868 0%,#3c4c8c 60%,#4d5fa6 100%);border-radius:28px 28px 0 0}
-#aeabout .hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+#aeabout .ab{background:linear-gradient(#f5f7fd 0,#f5f7fd 260px,#fff 720px);width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:28px;box-shadow:0 28px 80px rgba(30,60,120,.4);border:1px solid #e3ecf8;-webkit-overflow-scrolling:touch}
+#aeabout .hd{position:relative;overflow:hidden;padding:30px 28px 64px;text-align:center;background:linear-gradient(135deg,#2b3868 0%,#3c4c8c 60%,#4d5fa6 100%);border-radius:28px 28px 0 0}
+#aeabout .hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(245,247,253,0),rgba(245,247,253,.6) 55%,#f5f7fd)}
 #aeabout .hd .lg{position:relative;display:block;width:min(340px,78%);height:auto;margin:-30px auto -28px;filter:drop-shadow(0 4px 14px rgba(20,30,70,.35)) brightness(1.08)}
 #aeabout .hd .sub{position:relative;margin-top:2px}
 #aeabout .hd .sub{margin-top:4px;font-size:12.5px;letter-spacing:.22em;color:#dbe3fb}
 #aeabout .hd p{margin:16px 0 0;font-size:15.5px;line-height:2;color:#eef1ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px}
-#aeabout .ld{padding:26px 30px 6px;text-align:center}#aeabout .ld .tg{font-family:var(--serif,'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif);font-size:23px;font-weight:800;letter-spacing:.06em;line-height:1.6;color:#27346a}#aeabout .ld .tg em{font-style:normal;background:linear-gradient(transparent 62%,#ffd9e6 62%)}#aeabout .ld p{margin:14px auto 0;max-width:30em;font-size:14.5px;line-height:2.05;color:#4a5f75;text-align:left}#aeabout .ld .sp{margin:16px auto 0;max-width:30em;font-size:14px;line-height:1.95;color:#27346a;background:linear-gradient(120deg,#eef3ff,#fff1f6);border:1px solid #e1e8fb;border-radius:16px;padding:12px 16px;text-align:left}#aeabout .bd{padding:6px 28px 26px}
+#aeabout .ld{position:relative;margin-top:-30px;padding:0 30px 6px;text-align:center}#aeabout .ld .tg{font-family:var(--serif,'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif);font-size:23px;font-weight:800;letter-spacing:.06em;line-height:1.6;color:#27346a}#aeabout .ld .tg em{font-style:normal;background:linear-gradient(transparent 62%,#ffd9e6 62%)}#aeabout .ld p{margin:14px auto 0;max-width:30em;font-size:14.5px;line-height:2.05;color:#4a5f75;text-align:left}#aeabout .ld .sp{margin:16px auto 0;max-width:30em;font-size:14px;line-height:1.95;color:#27346a;background:linear-gradient(120deg,#eef3ff,#fff1f6);border:1px solid #dfe6fa;border-radius:16px;padding:12px 16px;text-align:left;box-shadow:0 6px 18px rgba(70,90,170,.08)}#aeabout .bd{padding:6px 28px 26px}
 #aeabout .sec{margin-top:26px}
 #aeabout .sec>h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;color:#22364f;letter-spacing:.04em}
 #aeabout .sec>h3:before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(#4f8dff,#ff8fb1)}
 #aeabout .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-#aeabout .c{transition:transform .2s,box-shadow .2s;background:linear-gradient(#fff,#f7faff);border:1px solid #e3ecf8;border-radius:18px;padding:15px 16px;box-shadow:0 6px 18px rgba(70,110,180,.08)}
+#aeabout .c{transition:transform .2s,box-shadow .2s;background:rgba(255,255,255,.85);border:1px solid #e6ecf9;border-radius:18px;padding:15px 16px;box-shadow:0 6px 18px rgba(70,110,180,.08)}
 #aeabout .c b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:6px}
 #aeabout .c b i{width:12px;height:12px;border-radius:50%;flex:none}
 #aeabout .c span{display:block;font-size:13.5px;line-height:1.85;color:#4a5f75}
