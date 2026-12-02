@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-Mu8x4fC105OVfNNmCsX/Ov9UntgMDr5GANYFdT37BEM='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-5hafdiaYvN+wNt97/23aXkvJXfjgJC8DdcNWgs+bijA='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -3984,6 +3984,7 @@ return{open};
 
 /* ---------- home ---------- */
 const AeliaHome=(function(){
+  let noticeFn=null;
   const APP_URL='https://tkaki0514-dev.github.io/Aelia/';
   let el=null,api=null;
   const css='#aehome{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;padding:28px 16px;overflow:auto;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#2b3a36;background:radial-gradient(900px 600px at 12% 8%,#ffe3ec 0%,transparent 60%),radial-gradient(900px 600px at 92% 12%,#d9ecff 0%,transparent 58%),radial-gradient(1000px 700px at 80% 100%,#fff1c9 0%,transparent 60%),radial-gradient(800px 600px at 5% 95%,#d8f5e6 0%,transparent 60%),#fffaf3}'
@@ -4031,6 +4032,38 @@ const AeliaHome=(function(){
      +'<button type="button" class="cl" data-h="mvclose">閉じる</button></div></div>';
     document.body.appendChild(el);
 
+  function noticeMaybe(){
+    const KEY='aelia.notice.2026-12-02';
+    let seen=false,existing=false;
+    try{seen=localStorage.getItem(KEY)==='1';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(/^aelia\./.test(k)&&k!==KEY){existing=true;break;}}}catch(e){return;}
+    if(seen)return;
+    if(!existing){try{localStorage.setItem(KEY,'1');}catch(e){}return;}
+    if(!document.getElementById('aenotice-css')){const st=document.createElement('style');st.id='aenotice-css';st.textContent=`
+#aenotice{position:fixed;inset:0;z-index:100000;background:rgba(30,45,70,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#26343a}
+#aenotice .nb{background:#fff;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:26px;box-shadow:0 26px 70px rgba(30,60,120,.4);border:1px solid #e3ecf8}
+#aenotice .nh{padding:22px 24px 16px;background:radial-gradient(120% 140% at 0 0,#dbe9ff,#fde4ee 60%,#fff1df);border-radius:26px 26px 0 0}
+#aenotice .nh small{display:block;font-size:12px;letter-spacing:.3em;color:#5d7088;font-weight:700}
+#aenotice .nh h2{margin:6px 0 0;font-size:22px;letter-spacing:.06em}
+#aenotice .nl{padding:14px 20px 4px;display:flex;flex-direction:column;gap:12px}
+#aenotice .ni{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:14px 16px;border:1px solid #d5eadf;background:#f3f9f6}
+#aenotice .ni.b{border-color:#d5e4f6;background:#f1f7ff}
+#aenotice .ck{flex:none;width:32px;height:32px;border-radius:50%;background:#22a06b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+#aenotice .ni.b .ck{background:#4f8dff}
+#aenotice .ni b{display:block;font-size:15.5px;margin-bottom:5px}
+#aenotice .ni span{display:block;font-size:13.5px;line-height:1.9;color:#4a5f75}
+#aenotice .nf{display:flex;gap:10px;padding:16px 20px 22px;flex-wrap:wrap;justify-content:center}
+#aenotice .nf button{font:inherit;font-weight:800;font-size:14.5px;padding:12px 24px;border-radius:14px;border:1px solid #cfdcea;background:#fff;color:#26343a;cursor:pointer;width:auto;margin:0}
+#aenotice .nf button.pri{border:0;background:linear-gradient(120deg,#ffc98a,#ff9eb5);color:#4a1d2c}`;document.head.appendChild(st);}
+    const m=document.createElement('div');m.id='aenotice';
+    m.innerHTML='<div class="nb" role="dialog" aria-label="お知らせ"><div class="nh"><small>お知らせ</small><h2>アップデートが完了しました</h2></div><div class="nl">'
+     +'<div class="ni"><div class="ck">✓</div><div><b>「視覚化体験」のメンテナンスが終了しました</b><span>現在は、すべての機能をご利用いただけます。回路・原子・地震・分子・三態・波・振り子、専用AI、実験と理論の比較をお試しください。</span></div></div>'
+     +'<div class="ni b"><div class="ck">✓</div><div><b>安全性を高めるためのアップデートが完了しました</b><span>特別な操作は必要ありません。これまでのデータは、そのままお使いいただけます。QRでの共有に参加している途中の方は、ページを読み込み直してから、あらためておつなぎください。</span></div></div></div>'
+     +'<div class="nf"><button type="button" class="pri" data-n="viz">視覚化体験を開く</button><button type="button" data-n="x">閉じる</button></div></div>';
+    document.body.appendChild(m);
+    const close=()=>{try{localStorage.setItem(KEY,'1');}catch(e){}m.remove();document.removeEventListener('keydown',kd);};const kd=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',kd);
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(e.target===m||(b&&b.dataset.n==='x'))close();else if(b&&b.dataset.n==='viz'){close();try{hide();AeliaViz.open();}catch(x){}}});
+  }
+  noticeFn=noticeMaybe;
   function aboutOpen(){
     const old=document.getElementById('aeabout-css');if(old)old.remove();
     {const st=document.createElement('style');st.id='aeabout-css';st.textContent=`
@@ -4129,7 +4162,7 @@ const AeliaHome=(function(){
       const c=document.createElement('button');c.type='button';c.className='tbtn';c.dataset.slides='1';c.innerHTML=AeliaSlides.markSvg('slides',22)+'<span>スライド</span>';c.addEventListener('click',()=>{try{a.ui.closePanel();}catch(e){}AeliaSlides.open();});grid.appendChild(c);}
     const guest=/(?:[#?&]j=|#join-)/.test(location.hash+location.search);
     const intro=location.hash==='#intro'||/[?&]intro=1/.test(location.search);
-    if(!guest&&!intro)show();
+    if(!guest&&!intro){show();setTimeout(()=>{try{noticeFn&&noticeFn();}catch(e){console.error(e);}},700);}
   }
   return{init,show};
 })();
