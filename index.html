@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-9i+sQCb9H3PEoTgecGudCH7exXQcPHeYHu8TEAR70J4='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-Mu8x4fC105OVfNNmCsX/Ov9UntgMDr5GANYFdT37BEM='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -2065,8 +2065,10 @@ const AeliaShare=(function(){
     function onChunk(topic,handler){
       return R.room.on(topic,async m=>{
         if(m.isMe||!m.data||typeof m.data.d!=='string')return;
-        const k=m.peer+':'+m.data.id;let a=asm.get(k);if(!a){a={parts:[],got:0,n:m.data.n,t:Date.now()};asm.set(k,a);}
-        if(a.parts[m.data.i]===undefined){a.parts[m.data.i]=m.data.d;a.got++;}
+        const D=m.data;if(typeof D.id!=='string'||D.id.length>24||!Number.isInteger(D.n)||D.n<1||D.n>=400||!Number.isInteger(D.i)||D.i<0||D.i>=D.n||D.d.length>40000)return;
+        const k=m.peer+':'+D.id;let a=asm.get(k);if(!a){a={parts:[],got:0,n:D.n,t:Date.now(),len:0};asm.set(k,a);}
+        if(D.n!==a.n)return;
+        if(a.parts[D.i]===undefined){if(a.len+D.d.length>8e6){asm.delete(k);return;}a.len+=D.d.length;a.parts[D.i]=D.d;a.got++;}
         if(a.got>=a.n&&a.n>0&&a.n<400){asm.delete(k);try{const bytes=await dec(R.key,a.parts.join(''));handler(bytes,m);}catch(e){}}
         if(asm.size>20){const old=[...asm.entries()].sort((x,y)=>x[1].t-y[1].t)[0];asm.delete(old[0]);}
       });
@@ -2096,7 +2098,7 @@ const AeliaShare=(function(){
           if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
           if(bad.until>Date.now())return;
           try{const t=U(await dec(R.key,m.data.n));if(t.indexOf('AELIA-HELLO:')!==0)throw 0;const nm=clean(t.slice(12))||'ゲスト';
-            const had=R.guests.has(m.peer);R.guests.set(m.peer,{name:nm,want:false,seen:Date.now()});
+            const had=R.guests.has(m.peer);if(!had&&R.guests.size>=60)throw 0;R.guests.set(m.peer,{name:nm,want:false,seen:Date.now()});
             await R.room.emit('ae-ok',{to:m.peer,n:await enc(R.key,T('AELIA-OK:'+R.hostName))});
             if(!had){toast(nm+' さんがつながりました');upBadge();refreshHost();setTimeout(()=>{if(hostModal&&hostModal.isConnected)hostModal.remove();},1400);}
           }catch(e){const now=Date.now();if(now-bad.t>60000){bad.n=0;bad.t=now;}bad.n++;if(bad.n>=10){bad.until=now+60000;bad.n=0;try{toast('コードをまちがえる接続が続いたので、1分だけ受けつけを止めます');}catch(x){}}R.room.emit('ae-no',{to:m.peer});}
@@ -2921,7 +2923,7 @@ function cleanItem(it){
  return o;}
 function cleanDeck(d){
  if(!d||typeof d!=='object')return null;const sl=Array.isArray(d.slides)?d.slides.slice(0,40):[];
- const out={id:typeof d.id==='string'?d.id.slice(0,12):uid(),title:String(d.title||'無題').slice(0,40),slides:[]};
+ const out={id:(typeof d.id==='string'&&/^[A-Za-z0-9_-]{1,12}$/.test(d.id))?d.id:uid(),title:String(d.title||'無題').slice(0,40),slides:[]};
  sl.forEach(s=>{if(!s)return;out.slides.push({bg:BGS[s.bg]?s.bg:'cream',tr:TR[s.tr]?s.tr:'fade',items:(Array.isArray(s.items)?s.items.slice(0,80):[]).map(cleanItem).filter(Boolean)});});
  if(!out.slides.length)out.slides.push({bg:'cream',tr:'fade',items:[]});return out;}
 function cleanDecks(a){return(Array.isArray(a)?a.slice(0,20):[]).map(cleanDeck).filter(Boolean);}
@@ -4011,7 +4013,7 @@ const AeliaHome=(function(){
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const mk=AeliaSlides.markSvg;
     el=document.createElement('div');el.id='aehome';el.hidden=true;
-    el.innerHTML='<div class="cube"><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h1>Aelia</h1><a class="url" href="https://tkaki0514-dev.github.io/Aelia/" target="_blank" rel="noopener">https://tkaki0514-dev.github.io/Aelia/</a><p class="sub">3D特化型黒板</p><div class="hg">'
+    el.innerHTML='<div class="cube"><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h1>Aelia</h1><a class="url" href="https://tkaki0514-dev.github.io/Aelia/" target="_blank" rel="noopener noreferrer">https://tkaki0514-dev.github.io/Aelia/</a><p class="sub">3D特化型黒板</p><div class="hg">'
      +'<button type="button" class="ht main" data-h="board">'+mk('board',38)+'<div class="tx"><b>3D特化型黒板を開く</b><span>書く・3D化する・タイマー・QR共有</span></div></button>'
      +'<button type="button" class="ht" data-h="slides">'+mk('slides')+'<b>スライドを作る</b><span>動きのあるスライド・みんなの作品も見られる</span></button>'
      +'<button type="button" class="ht" data-h="explain">'+mk('explain')+'<b>解説AI</b><span>文・図・数式・身近な例で、何でも解説</span></button>'
@@ -4062,15 +4064,24 @@ const AeliaHome=(function(){
 #aeabout .pill{display:inline-block;font-size:13px;padding:6px 14px;border-radius:99px;background:#eaf2ff;color:#2c5fc4;margin:0 8px 8px 0;font-weight:700}
 #aeabout .note{font-size:13.5px;line-height:2;color:#4a5f75;background:#fff8ee;border:1px solid #f6e3c4;border-radius:18px;padding:14px 18px}
 #aeabout .x{display:block;margin:26px auto 0;font:inherit;font-weight:800;font-size:15px;padding:13px 46px;border-radius:16px;border:0;background:linear-gradient(120deg,#ffc98a,#ff9eb5);color:#4a1d2c;cursor:pointer;width:auto;box-shadow:0 8px 20px rgba(255,140,160,.35)}
+#aeabout .vr{display:flex;flex-direction:column;gap:0;position:relative;margin-left:6px}
+#aeabout .vr:before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:linear-gradient(#4f8dff,#ff8fb1);opacity:.35}
+#aeabout .v{position:relative;padding:0 0 18px 34px}
+#aeabout .v:before{content:"";position:absolute;left:3px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #4f8dff}
+#aeabout .v.cur:before{background:#4f8dff;box-shadow:0 0 0 5px rgba(79,141,255,.2)}
+#aeabout .v b{font-size:16px;letter-spacing:.04em}#aeabout .v .tg{display:inline-block;margin-left:8px;font-size:11.5px;padding:2px 10px;border-radius:99px;background:#4f8dff;color:#fff;font-weight:700;vertical-align:middle}
+#aeabout .v ul{margin:8px 0 0;padding:0 0 0 1.2em}#aeabout .v li{font-size:13.5px;line-height:1.95;color:#4a5f75}
 @media(max-width:480px){#aeabout .hd{padding:24px 20px 18px}#aeabout .bd{padding:4px 18px 22px}}`;document.head.appendChild(st);}
     const m=document.createElement('div');m.id='aeabout';
     const cards=[['#4f8dff','三次元黒板','立体的な黒板に、書いたり、描いたり、動かしたりすることができます。'],['#ff8fb1','スライド','動きのあるスライドを、自由に作成することができます。'],['#22a06b','解説AI','文章・図・数式・身近な例など、お好みの形で解説いたします。'],['#ff9d2e','単語マップ','言葉を入力すると、関連する言葉を次々とつなげて表示いたします。'],['#8b6cff','視覚化体験','回路・原子・分子・地震・波などを動かしながら、仕組みを学べます。'],['#2bb3c0','QR連動','QRコードで他の端末とつながり、作品を見せ合うことができます。']];
     const data=[['端末の中に保存','黒板・スライド・設定などは、お使いの端末の中(ブラウザの保存領域)に保存されます。このアプリ専用のサーバーに、利用者のデータを集めることはございません。'],['バックアップはご自身で管理','「データをバックアップ保存」で、端末の中のデータをファイルとして保存できます。ファイルの保管は、利用者ご自身でお願いいたします。AIの設定キーは、バックアップには含まれません。'],['外部サービスへの送信','AIの解説をお使いになる際は、入力した内容が、お選びいただいたAIの提供元に送信されます。単語マップでは、入力した言葉を百科事典(ウィキペディア)に問い合わせます。文字のデザイン(フォント)は、外部の配信元から読み込みます。']];
     const safe=[['入室コードで保護','QRコードでつなぐ際は、入室コードを入力した方だけが参加できます。'],['閲覧のみの設定','つながった方には「見るだけ」の権限でお見せします。参加者が、あなたの黒板やスライドを書き換えることはできません。'],['通信の暗号化','共有する画面やスライドなどの内容は、暗号化して送信されます。なお、通信は公開の中継サーバーを経由いたします。']];
+    const vers=[['Ver.1.3.0','現在のバージョン',['ホーム画面(黒板・スライド・解説AI・単語マップ・視覚化体験などへ、すぐ移動できます)','スライドの作成(文字・図形・マーク・背景・動き)と、QRでつながった人のスライドを見る機能(他の人のものは直せません)','解説AI(文章・図・数式・身近な例で解説)と、単語マップ','視覚化体験(回路・原子・地震・分子・三態・波・振り子)、専用AI、実験と理論の比較','アプリとして保存する機能、データのバックアップと復元']],['Ver.1.2.0','',['立体の星、メニュー2(保存履歴)、指2本でさわって削除','相手の画面を全画面で見る機能、AIをつながなくても計算や図形の質問に答える機能','QRからのかんたん参加、ムービーボタン']]];
     m.innerHTML='<div class="ab" role="dialog" aria-label="アプリ概要">'
-    +'<div class="hd"><img class="lg" alt="Aelia" src="'+LOGO+'"><div class="sub">Ver.1.3 ・ アプリ概要</div><p>Aelia(アエリア)は、立体的な黒板を中心に、「書く」「伝える」「学ぶ」を一つにまとめた学習アプリでございます。<br>インストールは不要で、ブラウザですぐにお使いいただけます。ホーム画面に追加すれば、アプリのようにもご利用いただけます。</p></div>'
+    +'<div class="hd"><img class="lg" alt="Aelia" src="'+LOGO+'"><div class="sub">Ver.1.3.0 ・ アプリ概要</div><p>Aelia(アエリア)は、立体的な黒板を中心に、「書く」「伝える」「学ぶ」を一つにまとめた学習アプリでございます。<br>インストールは不要で、ブラウザですぐにお使いいただけます。ホーム画面に追加すれば、アプリのようにもご利用いただけます。</p></div>'
     +'<div class="bd">'
     +'<div class="sec"><h3>主な機能</h3><div class="g">'+cards.map(c=>'<div class="c"><b><i style="background:'+c[0]+'"></i>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('')+'</div></div>'
+    +'<div class="sec"><h3>バージョン</h3><div class="vr">'+vers.map((v,i)=>'<div class="v'+(i?'':' cur')+'"><b>'+v[0]+'</b>'+(v[1]?'<span class="tg">'+v[1]+'</span>':'')+'<ul>'+v[2].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div><div style="font-size:13px;line-height:1.9;color:#51657a;margin-top:2px">インターネットにつながっているときにページを開くと、新しい内容に自動で切りかわります。</div></div>'
     +'<div class="sec"><h3>特長</h3><span class="pill">登録は不要</span><span class="pill">ブラウザだけで動作</span><span class="pill">日本語で表示</span><span class="pill">バックアップと復元に対応</span></div>'
     +'<div class="sec"><h3>データの取り扱い</h3><div class="sf">'+data.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'
     +'<div class="sec"><h3>QR共有の安全について</h3><div class="sf">'+safe.map((x,i)=>'<div class="s"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></div>').join('')+'</div></div>'

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-OEKyMcAVijHm/88kkOyosI8Q1zO54goAud2jnx2vb04='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-D5UgFi2HMLVAJosLXk6ccpkwQ3qDQBTmJhf7Ei0dsAY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -215,7 +215,7 @@ function cleanItem(it){
  return o;}
 function cleanDeck(d){
  if(!d||typeof d!=='object')return null;const sl=Array.isArray(d.slides)?d.slides.slice(0,40):[];
- const out={id:typeof d.id==='string'?d.id.slice(0,12):uid(),title:String(d.title||'無題').slice(0,40),slides:[]};
+ const out={id:(typeof d.id==='string'&&/^[A-Za-z0-9_-]{1,12}$/.test(d.id))?d.id:uid(),title:String(d.title||'無題').slice(0,40),slides:[]};
  sl.forEach(s=>{if(!s)return;out.slides.push({bg:BGS[s.bg]?s.bg:'cream',tr:TR[s.tr]?s.tr:'fade',items:(Array.isArray(s.items)?s.items.slice(0,80):[]).map(cleanItem).filter(Boolean)});});
  if(!out.slides.length)out.slides.push({bg:'cream',tr:'fade',items:[]});return out;}
 function cleanDecks(a){return(Array.isArray(a)?a.slice(0,20):[]).map(cleanDeck).filter(Boolean);}
@@ -690,8 +690,8 @@ let sid=parseSid(location.hash+location.search);
 if(!sid){$('sl').hidden=false;$('sid').hidden=false;}
 try{$('nm').value=localStorage.getItem('aelia.name.guest')||'';}catch(e){}
 let room,key,host='ホスト',me;const asm=new Map();
-function onChunk(t,h){room.on(t,async m=>{if(m.isMe||!m.data||typeof m.data.d!=='string')return;const k=m.peer+':'+m.data.id;let a=asm.get(k);if(!a){a={p:[],g:0,n:m.data.n};asm.set(k,a);}
- if(a.p[m.data.i]===undefined){a.p[m.data.i]=m.data.d;a.g++;}
+function onChunk(t,h){room.on(t,async m=>{if(m.isMe||!m.data||typeof m.data.d!=='string')return;const D=m.data;if(typeof D.id!=='string'||D.id.length>24||!Number.isInteger(D.n)||D.n<1||D.n>=400||!Number.isInteger(D.i)||D.i<0||D.i>=D.n||D.d.length>40000)return;const k=m.peer+':'+D.id;let a=asm.get(k);if(!a){a={p:[],g:0,n:D.n,len:0};asm.set(k,a);if(asm.size>20)asm.delete(asm.keys().next().value);}
+ if(D.n!==a.n)return;if(a.p[D.i]===undefined){if(a.len+D.d.length>8e6){asm.delete(k);return;}a.len+=D.d.length;a.p[D.i]=D.d;a.g++;}
  if(a.g>=a.n&&a.n>0&&a.n<400){asm.delete(k);try{h(await dec(key,a.p.join('')));}catch(e){}}});}
 async function sendBlob(t,bytes){const CH=room.chunk||20000;const s=await enc(key,bytes);const id=rand(6),n=Math.ceil(s.length/CH);for(let i=0;i<n;i++)await room.emit(t,{id,i,n,d:s.slice(i*CH,(i+1)*CH)});}
 async function toJpeg(f){const bmp=await createImageBitmap(f);const sc=Math.min(1,1280/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bmp,0,0,cv.width,cv.height);let b;for(let q=.8;q>=.3;q-=.12){b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));if(b.size<=150000)break;}return b;}
