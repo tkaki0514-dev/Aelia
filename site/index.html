@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aelia(アエリア)｜3D・AIアシスト特化型の学習アプリ</title>
+<meta name="description" content="Aelia(アエリア)は、立体の黒板・スライド・視覚化体験・AI解説をひとつにまとめた学習アプリです。回路・原子・地震・波などを動かして学べます。ブラウザですぐ使えます。">
+<meta name="keywords" content="Aelia,アエリア,3D黒板,学習アプリ,視覚化,AIアシスト,スライド,理科">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#f6f3fb">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://tkaki0514-dev.github.io/Aelia/site/">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aelia">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="Aelia(アエリア)｜3D・AIアシスト特化型の学習アプリ">
+<meta property="og:description" content="立体の黒板・スライド・視覚化体験・AI解説を、ひとつに。ブラウザですぐ使えます。">
+<meta property="og:url" content="https://tkaki0514-dev.github.io/Aelia/site/">
+<meta property="og:image" content="https://tkaki0514-dev.github.io/Aelia/site/img/home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Aelia","alternateName":["アエリア","Aelia(アエリア)"],"url":"https://tkaki0514-dev.github.io/Aelia/site/","inLanguage":"ja"},
+{"@type":"SoftwareApplication","name":"Aelia","alternateName":"アエリア","applicationCategory":"EducationalApplication","operatingSystem":"Web","softwareVersion":"1.3.0","inLanguage":"ja","url":"https://tkaki0514-dev.github.io/Aelia/","image":"https://tkaki0514-dev.github.io/Aelia/icon-512.png","description":"立体の黒板・スライド・視覚化体験・AI解説をひとつにまとめた、3D・AIアシスト特化型の学習アプリです。"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Aeliaのインストールは必要ですか?","acceptedAnswer":{"@type":"Answer","text":"インストールは不要です。ブラウザで開けば、すぐに使えます。ホーム画面に追加すると、アプリのように使えます。"}},
+{"@type":"Question","name":"アカウント登録は必要ですか?","acceptedAnswer":{"@type":"Answer","text":"アカウント登録はありません。"}},
+{"@type":"Question","name":"作ったデータはどこに保存されますか?","acceptedAnswer":{"@type":"Answer","text":"お使いの端末の中に保存されます。運営者のサーバーへ自動的に送られることはありません。"}},
+{"@type":"Question","name":"ほかの端末と共有できますか?","acceptedAnswer":{"@type":"Answer","text":"QRコードと入室コードで、ほかの端末と共有できます。入室コードで保護され、内容は暗号化されます。"}}]}]}</script>
+<style>
+:root{--ink:#27346a;--tx:#46556b;--mu:#7b8799;--bg:#f7f4fc;--line:#e4e8f6;--serif:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif;--sans:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--tx);background:var(--bg);line-height:1.95;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(520px 420px at 8% 4%,rgba(255,206,224,.55),transparent 70%),
+ radial-gradient(560px 460px at 96% 12%,rgba(190,214,255,.6),transparent 70%),
+ radial-gradient(520px 440px at 4% 62%,rgba(205,240,222,.5),transparent 70%),
+ radial-gradient(560px 460px at 98% 88%,rgba(255,236,190,.55),transparent 70%)}
+a{color:inherit}
+.w{width:min(1040px,100% - 40px);margin:0 auto}
+header{padding:20px 0}
+header .w{display:flex;align-items:center;gap:12px}
+header img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 14px rgba(70,90,170,.18)}
+header b{font-family:var(--serif);font-size:21px;letter-spacing:.14em;color:var(--ink)}
+.hero{padding:34px 0 70px;text-align:center}
+.eb{display:inline-block;font-size:13px;letter-spacing:.18em;color:#5a6fb8;background:rgba(255,255,255,.75);border:1px solid var(--line);padding:5px 16px;border-radius:99px}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(38px,7.4vw,70px);line-height:1.35;color:var(--ink);letter-spacing:.05em;margin:22px 0 18px}
+h1 em{font-style:normal;background:linear-gradient(transparent 64%,#ffd5e4 64%)}
+.lead{max-width:36em;margin:0 auto;font-size:clamp(15px,2.1vw,17.5px);color:var(--tx)}
+.frame{margin:46px auto 0;width:min(900px,100%);border-radius:22px;background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:0 30px 70px -20px rgba(70,90,170,.28),0 2px 0 rgba(255,255,255,.9) inset;padding:12px;backdrop-filter:blur(6px)}
+.frame .bar{display:flex;gap:6px;padding:2px 6px 10px}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#ffc2d4}.frame .bar i:nth-child(2){background:#ffe3a8}.frame .bar i:nth-child(3){background:#bfe8d2}
+.frame img{display:block;width:100%;height:auto;border-radius:12px}
+section{padding:76px 0}
+.k{font-size:12.5px;letter-spacing:.3em;color:#7a8fd0;text-align:center}
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(26px,4.4vw,38px);color:var(--ink);text-align:center;letter-spacing:.06em;line-height:1.5;margin:8px 0 14px}
+.sub{max-width:36em;margin:0 auto 38px;text-align:center}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.pt{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px;box-shadow:0 12px 30px -16px rgba(70,90,170,.22)}
+.pt b{display:block;font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:6px}
+.pt span{font-size:14.5px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.fc{position:relative;border-radius:24px;padding:26px 24px 24px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 14px 34px -18px rgba(70,90,170,.25);overflow:hidden;transition:transform .25s,box-shadow .25s}
+.fc:hover{transform:translateY(-4px);box-shadow:0 22px 40px -18px rgba(70,90,170,.32)}
+.fc:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--c);opacity:.16}
+.fc i{display:block;width:44px;height:44px;border-radius:14px;background:var(--c);margin-bottom:14px;box-shadow:0 8px 18px -8px var(--c)}
+.fc b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink);margin-bottom:6px}
+.fc span{font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 34px;max-width:760px}
+.chips span{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:99px;padding:8px 18px;font-size:14.5px;color:var(--ink)}
+.chips span small{color:var(--mu);margin-left:8px;font-size:12.5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.cap{text-align:center;font-size:13.5px;color:var(--mu);margin-top:10px}
+.ai{margin-top:34px;border-radius:24px;padding:26px 28px;background:linear-gradient(120deg,rgba(238,243,255,.95),rgba(255,241,246,.95));border:1px solid var(--line);text-align:center}
+.ai b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.ai p{max-width:38em;margin:8px auto 0;font-size:15px}
+.ai small{display:block;margin-top:10px;color:var(--mu);font-size:13px}
+.safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.ver{max-width:640px;margin:0 auto;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:24px;padding:26px 28px}
+.ver h3{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:8px}
+.ver h3 small{font-family:var(--sans);font-size:12.5px;color:#fff;background:#6f86d9;border-radius:99px;padding:2px 10px;margin-left:8px;letter-spacing:.08em}
+.ver ul{padding-left:1.2em}.ver li{margin:4px 0}
+.faq{max-width:760px;margin:0 auto}
+details{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:14px 20px}
+summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}summary:after{content:"＋";color:#7a8fd0}
+details[open] summary:after{content:"－"}
+details p{margin-top:8px;font-size:15px}
+.cta{padding:90px 0 100px;text-align:center}
+.cta .box{border-radius:34px;padding:56px 24px 52px;background:linear-gradient(135deg,#ffe3d0,#ffd3e2 55%,#e4dcff);box-shadow:0 30px 70px -26px rgba(214,120,160,.5)}
+.cta h2{margin-top:0}
+.cta p{margin:6px auto 26px;max-width:30em}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#3f55b0,#6a7fe0);padding:17px 46px;border-radius:99px;box-shadow:0 16px 30px -10px rgba(63,85,176,.6);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 22px 36px -12px rgba(63,85,176,.65)}
+.url{margin-top:16px;font-size:13.5px;color:#6b5a76;word-break:break-all}
+footer{padding:0 0 40px;text-align:center;font-size:13px;color:var(--mu)}
+@media(max-width:640px){section{padding:54px 0}.frame{padding:8px;border-radius:16px}.btn{padding:16px 34px}}
+@media(prefers-reduced-motion:no-preference){.hero .eb,.hero h1,.hero .lead,.hero .frame{animation:up .9s both}.hero h1{animation-delay:.1s}.hero .lead{animation-delay:.2s}.hero .frame{animation-delay:.32s}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="../icon-192.png" alt="Aeliaのアイコン" width="36" height="36"><b>Aelia</b></div></header>
+<main>
+<section class="hero"><div class="w">
+ <span class="eb">3D・AIアシスト特化型の学習アプリ</span>
+ <h1><em>見て</em>、<em>さわって</em>、<br>わかる。</h1>
+ <p class="lead">Aelia(アエリア)は、立体の黒板と視覚化体験を中心に、書く・伝える・学ぶをひとつにまとめた学習アプリです。Aeliaは、学ぶ人と教える人の支援を目指しています。</p>
+ <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/home.jpg" alt="Aeliaのホーム画面。三次元黒板、スライド、解説AI、単語マップ、視覚化体験などを選べます" width="1100" height="720"></div>
+</div></section>
+
+<section id="about"><div class="w">
+ <p class="k">ABOUT</p><h2>Aeliaとは</h2>
+ <p class="sub">立体的な黒板に書き、動きのあるスライドで伝え、仕組みを動かして確かめる。学びと説明に必要なものを、ひとつのアプリにまとめました。</p>
+ <div class="pts">
+  <div class="pt"><b>インストール不要</b><span>ブラウザで開けば、すぐに使えます。ホーム画面に追加すると、アプリのように使えます。</span></div>
+  <div class="pt"><b>アカウント登録なし</b><span>登録やログインは必要ありません。思い立ったときに、すぐ始められます。</span></div>
+  <div class="pt"><b>端末の中に保存</b><span>作ったものは、お使いの端末の中に保存されます。運営者のサーバーへ自動的に送られることはありません。</span></div>
+ </div>
+</div></section>
+
+<section id="features"><div class="w">
+ <p class="k">FEATURES</p><h2>主な機能</h2>
+ <p class="sub">書く・伝える・学ぶ。それぞれに、使いやすい機能をそろえています。</p>
+ <div class="fg">
+  <div class="fc" style="--c:#4f8dff"><i></i><b>三次元黒板</b><span>立体的な黒板に、書いたり、描いたり、動かしたりできます。</span></div>
+  <div class="fc" style="--c:#ff8fb1"><i></i><b>スライド</b><span>動きのあるスライドを、自由に作成できます。みんなの作品も見られます。</span></div>
+  <div class="fc" style="--c:#22a06b"><i></i><b>解説AI</b><span>文章・図・数式・身近な例など、好みの形で解説します。</span></div>
+  <div class="fc" style="--c:#ff9d2e"><i></i><b>単語マップ</b><span>言葉を入力すると、関連する言葉を次々とつなげて表示します。</span></div>
+  <div class="fc" style="--c:#8b6cff"><i></i><b>視覚化体験</b><span>回路・原子・分子・地震・波などを動かしながら、仕組みを学べます。</span></div>
+  <div class="fc" style="--c:#38b6c9"><i></i><b>QR・入室コードで共有</b><span>QRコードと入室コードで、ほかの端末とつながり、作品を見せ合えます。</span></div>
+ </div>
+</div></section>
+
+<section id="viz"><div class="w">
+ <p class="k">VISUALIZE</p><h2>視覚化体験</h2>
+ <p class="sub">目に見えない仕組みを、動かして、確かめる。7つのテーマを用意しています。</p>
+ <div class="chips"><span>回路<small>電気の流れ</small></span><span>原子<small>原子のつくり</small></span><span>地震<small>揺れの伝わり方</small></span><span>分子<small>結びつき</small></span><span>三態<small>粒子の動き</small></span><span>波<small>音・光・水</small></span><span>振り子<small>力とエネルギー</small></span></div>
+ <div class="two">
+  <div><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="img/circuit.jpg" alt="視覚化体験の回路。電流と電圧の値が、画面に表示されます" width="1100" height="720"></div><p class="cap">回路:電池・豆電球・抵抗をつなぎかえて、電流と電圧を確かめられます</p></div>
+  <div><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img loading="lazy" src="img/wave.jpg" alt="視覚化体験の波。振動数と振れはばを変えられます" width="1100" height="720"></div><p class="cap">波:振動数や振れはばを変えて、波の動きを確かめられます</p></div>
+ </div>
+ <div class="ai"><b>実験と理論の比較・この画面のAIに聞く</b><p>自分で動かした結果を、理論の値と比べられます。いま表示している画面について、AIに解説してもらったり、質問したりできます。</p><small>AIの回答は、かならず正しいとは限りません。参考としてご利用ください。</small></div>
+</div></section>
+
+<section id="safe"><div class="w">
+ <p class="k">SAFETY</p><h2>安心して使うために</h2>
+ <p class="sub">利用者の方に安心してお使いいただけるよう、データの扱いに気を配っています。</p>
+ <div class="safe">
+  <div class="pt"><b>データは端末の中へ</b><span>作品や設定は、お使いの端末の中に保存します。運営者のサーバーはありません。</span></div>
+  <div class="pt"><b>共有は保護と暗号化</b><span>共有は入室コードで保護され、やり取りする内容は暗号化されます。</span></div>
+  <div class="pt"><b>バックアップと復元</b><span>データをファイルに保存して、あとから復元できます。</span></div>
+  <div class="pt"><b>外部に送るのは必要なときだけ</b><span>AI機能や共有をお使いになるときに限って、外部と通信します。</span></div>
+ </div>
+</div></section>
+
+<section id="ver"><div class="w">
+ <p class="k">VERSION</p><h2>バージョン</h2><p class="sub"></p>
+ <div class="ver"><h3>Ver.1.3.0<small>最新</small></h3><ul><li>視覚化体験(7つのテーマ)</li><li>実験と理論の比較</li><li>この画面のAIに聞く</li><li>データのバックアップと復元</li><li>セキュリティの強化</li></ul></div>
+</div></section>
+
+<section id="faq"><div class="w">
+ <p class="k">FAQ</p><h2>よくある質問</h2><p class="sub"></p>
+ <div class="faq">
+  <details><summary>Aeliaのインストールは必要ですか?</summary><p>インストールは不要です。ブラウザで開けば、すぐに使えます。ホーム画面に追加すると、アプリのように使えます。</p></details>
+  <details><summary>アカウント登録は必要ですか?</summary><p>アカウント登録はありません。</p></details>
+  <details><summary>作ったデータはどこに保存されますか?</summary><p>お使いの端末の中に保存されます。運営者のサーバーへ自動的に送られることはありません。</p></details>
+  <details><summary>ほかの端末と共有できますか?</summary><p>QRコードと入室コードで、ほかの端末と共有できます。入室コードで保護され、内容は暗号化されます。</p></details>
+ </div>
+</div></section>
+
+<section class="cta" id="open"><div class="w"><div class="box">
+ <h2>Aeliaを使ってみる</h2>
+ <p>ブラウザで開くだけで、すぐに始められます。</p>
+ <a class="btn" href="https://tkaki0514-dev.github.io/Aelia/">アプリを開く</a>
+ <p class="url">https://tkaki0514-dev.github.io/Aelia/</p>
+</div></div></section>
+</main>
+<footer><div class="w">Aelia　Ver.1.3.0</div></footer>
+</body>
+</html>
