@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wIyv2SO6Xa0gFr6UdWOT23KFE6xIKfqd8a3ay1bAWjU='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://localhost:* ws://127.0.0.1:*; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZZzSDBw9UE29KRVQ5m9S2B7fTcwvjAxHK6xlEJuoFmM='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://localhost:* ws://127.0.0.1:*; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -94,7 +94,7 @@ label{display:block;font-size:12px;font-weight:800;color:var(--mu);margin:22px 0
 <button class="go" id="back" type="button" hidden>もどる</button>
 </div>
 </div></main>
-<div id="v" hidden><div id="vb"><div class="t"><b id="vn"></b><small>調べてから表示しています</small></div><button type="button" id="vr">検査結果</button><button type="button" class="p" id="vx">とじる</button></div><iframe id="fr" sandbox="" referrerpolicy="no-referrer" title="受けとったHTML"></iframe></div>
+<div id="v" hidden><div id="vb"><div class="t"><b id="vn"></b><small id="vs">調べてから表示しています</small></div><button type="button" id="vm" hidden>動きを止める</button><button type="button" id="vr">検査結果</button><button type="button" class="p" id="vx">とじる</button></div><iframe id="fr" sandbox="" referrerpolicy="no-referrer" title="受けとったHTML"></iframe></div>
 <div id="rp" hidden><div class="sh"><h2 class="serif">検査結果</h2><p id="rs"></p><ul id="rl"></ul><div class="row"><button type="button" id="rx">とじる</button></div></div></div>
 <script>
 const AeliaNet=(function(){
@@ -188,8 +188,11 @@ async function dec(key,s){const o=unb64(s);return new Uint8Array(await crypto.su
 /* ---------- inspect: parse inertly, strip anything active ---------- */
 const URLATTR=['href','src','srcset','action','formaction','poster','data','background','xlink:href','cite','ping','longdesc','manifest','codebase','usemap','icon','lowsrc','dynsrc'];
 function inspect(html){
-  const R={script:0,handler:0,net:0,frame:0,link:0,form:0,meta:0};
-  const doc=new DOMParser().parseFromString(html,'text/html');
+  const R={script:0,handler:0,net:0,frame:0,link:0,form:0,meta:0,bust:0};
+  const mkdoc=()=>new DOMParser().parseFromString(html,'text/html');
+  const cspMeta=(doc,csp)=>{const m=doc.createElement('meta');m.setAttribute('http-equiv','Content-Security-Policy');m.setAttribute('content',csp);if(!doc.head)doc.documentElement.insertBefore(doc.createElement('head'),doc.documentElement.firstChild);doc.head.insertBefore(m,doc.head.firstChild);};
+  /* A: scripts removed (static) */
+  const doc=mkdoc();
   doc.querySelectorAll('script,noscript').forEach(e=>{if(e.localName==='script')R.script++;e.remove();});
   doc.querySelectorAll('iframe,frame,frameset,object,embed,applet,portal,template').forEach(e=>{R.frame++;e.remove();});
   doc.querySelectorAll('base').forEach(e=>e.remove());
@@ -197,7 +200,6 @@ function inspect(html){
   doc.querySelectorAll('link').forEach(l=>{R.net++;l.remove();});
   const cleanCss=t=>String(t).replace(/@import[^;{]*;?/gi,()=>{R.net++;return '';}).replace(/expression\s*\(/gi,'(').replace(/url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi,(m,q,u)=>{const v=u.trim();if(/^data:(image|font|application\/font)/i.test(v)||v==='')return m;R.net++;return 'url()';}).replace(/behavior\s*:[^;}]*/gi,'');
   doc.querySelectorAll('style').forEach(s=>{s.textContent=cleanCss(s.textContent);});
-  doc.querySelectorAll('form').forEach(f=>{R.form++;});
   doc.querySelectorAll('*').forEach(el=>{
     for(const a of Array.from(el.attributes)){
       const n=a.name.toLowerCase(),v=a.value.trim();
@@ -215,11 +217,17 @@ function inspect(html){
       }
     }
   });
-  const csp="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:; form-action 'none'; base-uri 'none'";
-  const m=doc.createElement('meta');m.setAttribute('http-equiv','Content-Security-Policy');m.setAttribute('content',csp);
-  if(!doc.head)doc.documentElement.insertBefore(doc.createElement('head'),doc.documentElement.firstChild);
-  doc.head.insertBefore(m,doc.head.firstChild);
-  return{html:'<!doctype html>'+doc.documentElement.outerHTML,rep:R};
+  cspMeta(doc,"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:; form-action 'none'; base-uri 'none'");
+  const safe='<!doctype html>'+doc.documentElement.outerHTML;
+  /* B: scripts kept, but run only inside the isolated frame */
+  const d2=mkdoc();
+  d2.querySelectorAll('iframe,frame,frameset,object,embed,applet,portal').forEach(e=>e.remove());
+  d2.querySelectorAll('base').forEach(e=>e.remove());
+  d2.querySelectorAll('meta').forEach(m=>{if((m.getAttribute('http-equiv')||'').toLowerCase()==='refresh')m.remove();});
+  d2.querySelectorAll('form').forEach(f=>{f.removeAttribute('action');f.removeAttribute('target');});
+  d2.querySelectorAll('script:not([src])').forEach(sc=>{const x=sc.textContent;const y=x.replace(/\b(?:window\.)?top\s*!==?\s*(?:window\.)?(?:self|window)\b/g,'false').replace(/\b(?:window\.)?(?:self|window)\s*!==?\s*(?:window\.)?top\b/g,'false');if(y!==x){sc.textContent=y;R.bust++;}});
+  const active='<!doctype html>'+d2.documentElement.outerHTML;
+  return{html:safe,active:active,rep:R};
 }
 
 /* ---------- UI ---------- */
@@ -283,18 +291,29 @@ $('go').addEventListener('click',async()=>{
     fail(c==='code'?'コードがちがうみたいです。もういちど、たしかめてください。':c==='timeout'?'つながりませんでした。コードとQRを、たしかめてください。':c==='big'?'大きすぎて受けとれませんでした。':'受けとれませんでした。もういちど、おためしください。');
   }
 });
-function show(name,r){
-  steps(4);$('pb').style.width='100%';
-  $('fr').srcdoc=r.html;$('vn').textContent=name;$('c1').hidden=true;$('v').hidden=false;
-  const L=[['スクリプト',r.rep.script,'動かさず、取りのぞきました'],['イベント処理・危険なリンク',r.rep.handler,'取りのぞきました'],['外部への接続',r.rep.net,'取りのぞきました'],['埋め込み',r.rep.frame,'取りのぞきました'],['自動で切りかわる設定',r.rep.meta,'取りのぞきました']];
-  const found=L.filter(x=>x[1]>0);
-  $('rs').textContent=found.length?'このHTMLの中の、次のものは動かさないようにして表示しています。':'動かないようにして、安全に表示しています。';
-  $('rl').innerHTML='';
-  (found.length?found:[['問題になるものは','見つかりませんでした','']]).forEach(x=>{const li=document.createElement('li');if(!found.length)li.className='z';const b=document.createElement('span');b.textContent=x[0];const s=document.createElement('small');s.textContent=found.length?x[1]+'件':x[1];li.appendChild(b);li.appendChild(s);$('rl').appendChild(li);});
+let cur=null,mode='static';
+function setMode(m){
+  const fr=$('fr');mode=m;
+  if(m==='run'){fr.removeAttribute('srcdoc');fr.setAttribute('sandbox','allow-scripts');fr.src='frame.html';fr.onload=()=>{try{fr.contentWindow.postMessage({h:cur.active},'*');}catch(e){}};}
+  else{fr.onload=null;fr.removeAttribute('src');fr.setAttribute('sandbox','');fr.srcdoc=cur.html;}
+  $('vm').textContent=m==='run'?'動きを止める':'動かす';
+  $('vs').textContent=m==='run'?'外の世界から切りはなして、動かしています':'動かさずに、安全に表示しています';
 }
+function show(name,r){
+  cur=r;steps(4);$('pb').style.width='100%';
+  $('vn').textContent=name;$('c1').hidden=true;$('v').hidden=false;
+  const hasJs=r.rep.script>0||r.rep.handler>0;$('vm').hidden=!hasJs;
+  setMode(hasJs?'run':'static');
+  const L=[['スクリプト',r.rep.script],['イベント処理・危険なリンク',r.rep.handler],['外部への接続',r.rep.net],['埋め込み',r.rep.frame],['自動で切りかわる設定',r.rep.meta],['枠から出ようとする仕組み',r.rep.bust]];
+  const found=L.filter(x=>x[1]>0);
+  $('rs').textContent=hasJs?'このHTMLには、動きをつくるものが入っていました。外へつながらない、切りはなした枠の中で動かしています。上の「動きを止める」で、動かさない表示にもできます。':(found.length?'このHTMLの中の、次のものは取りのぞいて表示しています。':'動かないようにして、安全に表示しています。');
+  $('rl').innerHTML='';
+  (found.length?found:[['問題になるものは','見つかりませんでした']]).forEach(x=>{const li=document.createElement('li');if(!found.length)li.className='z';const b=document.createElement('span');b.textContent=x[0];const s=document.createElement('small');s.textContent=found.length?x[1]+'件':x[1];li.appendChild(b);li.appendChild(s);$('rl').appendChild(li);});
+}
+$('vm').addEventListener('click',()=>{if(cur)setMode(mode==='run'?'static':'run');});
 $('vr').addEventListener('click',()=>{$('rp').hidden=false;});
 $('rx').addEventListener('click',()=>{$('rp').hidden=true;});
 $('rp').addEventListener('pointerdown',e=>{if(e.target===$('rp'))$('rp').hidden=true;});
-$('vx').addEventListener('click',()=>{$('v').hidden=true;$('fr').srcdoc='';$('c1').hidden=false;$('s2').hidden=true;$('s1').hidden=false;$('cd').value='';busy=false;$('st2').textContent='受けとっています';$('pb').style.width='0';steps(0);});
+$('vx').addEventListener('click',()=>{$('v').hidden=true;$('fr').srcdoc='';$('fr').removeAttribute('src');$('fr').onload=null;cur=null;$('c1').hidden=false;$('s2').hidden=true;$('s1').hidden=false;$('cd').value='';busy=false;$('st2').textContent='受けとっています';$('pb').style.width='0';steps(0);});
 })();
 </script></body></html>
