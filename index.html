@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-X9nzmGG8+JGMeWIIHLExfFrncNUf6XWSOPnEHZoSAT0='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-fr5Z6g5PW1iD1wWZqfLq5srlbImkJOlIqB6im2GRAKY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -2345,7 +2345,7 @@ const AeliaShare=(function(){
 
 /* ---------- HTML file share (host) ---------- */
 const AeliaHtmlShare=(function(){
-  const MAXB=2*1024*1024;
+  const MAXB=10*1024*1024;
   const fmtCode=c=>String(c||'').replace(/^(\d{4})(\d+)$/,'$1 $2');
   const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2367,7 +2367,7 @@ const AeliaHtmlShare=(function(){
       m.querySelector('[data-c]').addEventListener('click',()=>m.remove());
       const take=async f=>{er.textContent='';if(!f)return;
         if(!/\.html?$/i.test(f.name)&&!/html/i.test(f.type)){er.textContent='HTMLファイル（.html）をえらんでね';return;}
-        if(f.size>MAXB){er.textContent='ファイルが大きすぎます（2MBまで）';return;}
+        if(f.size>MAXB){er.textContent='ファイルが大きすぎます（10MBまで）';return;}
         if(!f.size){er.textContent='からっぽのファイルです';return;}
         drop.innerHTML='<span><span class="sh-spin"></span>つくっています…</span>';
         let html='';try{const buf=await f.arrayBuffer();try{html=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){html=new TextDecoder('shift_jis').decode(buf);}}catch(e){er.textContent='ファイルを読めませんでした';return;}
