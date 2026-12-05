@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XXNmHJ6/JPhU1E72JRmvhMU+Ad5JPcYg4FOEKMkzqzs='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://localhost:* ws://127.0.0.1:*; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HTMLを受けとる</title>
+<style>
+:root{--ink:#2a2540;--mu:#6d6a85;--bg:#faf6ef;--vi:#7a5cff;--co:#ff7a6b;--mi:#46c9a7;--glass:rgba(255,255,255,.62)}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-text-size-adjust:100%}
+.serif{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.7;animation:dr 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,#ffd9c9,transparent 68%)}
+.bg i:nth-child(2){width:56vmax;height:56vmax;right:-20vmax;top:6vh;background:radial-gradient(circle,#d8ccff,transparent 68%);animation-delay:-7s}
+.bg i:nth-child(3){width:52vmax;height:52vmax;left:12vw;bottom:-26vmax;background:radial-gradient(circle,#c4f1e2,transparent 68%);animation-delay:-13s}
+@keyframes dr{to{transform:translate(8vw,6vh) scale(1.15)}}
+.bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(42,37,64,.07) 1px,transparent 1px);background-size:22px 22px}
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.card{width:min(460px,100%);background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:34px;padding:38px 30px 30px;box-shadow:0 40px 80px -36px rgba(80,60,160,.4),0 2px 0 rgba(255,255,255,.9) inset;animation:in .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.32em;color:var(--vi)}
+.brand:before{content:"";width:26px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--vi),var(--co))}
+h1{font-size:34px;line-height:1.3;margin:14px 0 10px;font-weight:900;letter-spacing:.02em}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--vi),var(--co));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:14px;line-height:1.85;color:var(--mu)}
+label{display:block;font-size:12px;font-weight:800;color:var(--mu);margin:22px 0 8px;letter-spacing:.08em}
+.cd{width:100%;border:2px solid rgba(122,92,255,.18);background:rgba(255,255,255,.85);border-radius:20px;padding:18px 16px;font:800 30px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;text-align:center;color:var(--ink);outline:none;transition:border-color .25s,box-shadow .25s}
+.cd::placeholder{color:#c9c5dc;letter-spacing:.1em;font-size:18px}
+.cd:focus{border-color:var(--vi);box-shadow:0 0 0 5px rgba(122,92,255,.14)}
+.id{width:100%;border:2px solid rgba(122,92,255,.18);background:rgba(255,255,255,.85);border-radius:16px;padding:13px 14px;font:700 16px ui-monospace,monospace;letter-spacing:.12em;outline:none;color:var(--ink)}
+.go{position:relative;overflow:hidden;width:100%;margin-top:22px;border:0;border-radius:99px;padding:17px;font:900 16px inherit;letter-spacing:.14em;color:#fff;background:linear-gradient(110deg,var(--vi),#a35cff 45%,var(--co));cursor:pointer;box-shadow:0 18px 34px -14px rgba(122,92,255,.7);transition:transform .2s,box-shadow .2s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:scale(.97)}
+.go:before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:sw 3.2s ease-in-out infinite}
+@keyframes sw{0%{left:-40%}60%,100%{left:140%}}
+.err{min-height:20px;margin-top:12px;font-size:13px;font-weight:700;color:#d6455a;text-align:center}
+.foot{margin-top:18px;text-align:center;font-size:11px;color:#a29fb8;letter-spacing:.14em}
+[hidden]{display:none!important}
+/* steps */
+.steps{list-style:none;padding:0;margin:26px 0 6px;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:700;color:#b4b0c9;transition:color .4s}
+.steps li b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #d9d5ea;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .4s}
+.steps li.on{color:var(--ink)}.steps li.on b{border-color:var(--vi);border-top-color:transparent;animation:rot .9s linear infinite}
+.steps li.ok{color:var(--ink)}.steps li.ok b{background:linear-gradient(135deg,var(--mi),#6fdcb8);border-color:transparent;color:#fff}
+.steps li.ok b:after{content:"✓"}
+.steps li small{margin-left:auto;font-size:12px;color:var(--mu);font-weight:600}
+@keyframes rot{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:9px;background:rgba(122,92,255,.12);overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--vi),var(--co));transition:width .25s}
+/* viewer */
+#v{position:fixed;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column}
+#vb{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:rgba(250,246,239,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(122,92,255,.12)}
+#vb .t{flex:1;min-width:0;display:flex;flex-direction:column}
+#vb .t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vb .t small{font-size:11px;color:var(--mi);font-weight:800;letter-spacing:.06em}
+#vb button{flex:none;border:1px solid rgba(122,92,255,.25);background:#fff;color:var(--ink);border-radius:99px;padding:9px 16px;font:800 13px inherit;cursor:pointer}
+#vb button.p{background:linear-gradient(110deg,var(--vi),var(--co));color:#fff;border-color:transparent}
+#fr{flex:1;min-height:0;width:100%;border:0;background:#fff}
+#rp{position:fixed;inset:0;z-index:9;background:rgba(42,37,64,.4);display:flex;align-items:flex-end;justify-content:center;padding:0}
+#rp .sh{width:min(520px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:26px 24px calc(24px + env(safe-area-inset-bottom,0px));animation:up .35s cubic-bezier(.2,.9,.3,1) both}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#rp h2{font-size:20px;margin-bottom:6px}
+#rp p{font-size:13px;color:var(--mu);line-height:1.75}
+#rp ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+#rp li{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;padding:11px 14px;border-radius:14px;background:#f6f3fd}
+#rp li small{margin-left:auto;font-weight:800;color:var(--vi)}
+#rp li.z{background:#eefaf5}#rp li.z small{color:var(--mi)}
+#rp .row{margin-top:18px;display:flex;gap:10px}
+#rp button{flex:1;border:0;border-radius:99px;padding:14px;font:800 14px inherit;color:#fff;background:linear-gradient(110deg,var(--vi),var(--co));cursor:pointer}
+@media(max-width:420px){.card{padding:32px 22px 24px;border-radius:28px}h1{font-size:29px}.cd{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<main><div class="card" id="c1">
+<div id="s1">
+<div class="brand">AELIA</div>
+<h1 class="serif">HTMLを<br><em>受けとる</em></h1>
+<p class="lead">共有してくれた人の画面に出ている<b>コード</b>を入れてください。届いた内容は、調べてから開きます。</p>
+<label for="cd">コード</label>
+<input class="cd" id="cd" inputmode="numeric" autocomplete="off" placeholder="コード">
+<div id="sidw" hidden><label for="sid">ルームID</label><input class="id" id="sid" autocapitalize="none" autocomplete="off" maxlength="40" placeholder="ルームID"></div>
+<div class="err" id="er" role="alert"></div>
+<button class="go" id="go" type="button">受けとる</button>
+<div class="foot">AELIA</div>
+</div>
+<div id="s2" hidden>
+<div class="brand">AELIA</div>
+<h1 class="serif" id="st2">受けとっています</h1>
+<ul class="steps" id="stl"><li data-k="0"><b></b>つなぐ</li><li data-k="1"><b></b>受けとる<small id="pc"></small></li><li data-k="2"><b></b>中身を調べる</li><li data-k="3"><b></b>開く</li></ul>
+<div class="bar"><i id="pb"></i></div>
+<div class="err" id="er2" role="alert"></div>
+<button class="go" id="back" type="button" hidden>もどる</button>
+</div>
+</div></main>
+<div id="v" hidden><div id="vb"><div class="t"><b id="vn"></b><small>調べてから表示しています</small></div><button type="button" id="vr">検査結果</button><button type="button" class="p" id="vx">とじる</button></div><iframe id="fr" sandbox="" referrerpolicy="no-referrer" title="受けとったHTML"></iframe></div>
+<div id="rp" hidden><div class="sh"><h2 class="serif">検査結果</h2><p id="rs"></p><ul id="rl"></ul><div class="row"><button type="button" id="rx">とじる</button></div></div></div>
+<script>
+const AeliaNet=(function(){
+  const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+  const te=new TextEncoder(),td=new TextDecoder();
+  const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('');
+  const str=s=>{const b=te.encode(s);const o=new Uint8Array(2+b.length);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o;};
+  const remLen=n=>{const a=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;a.push(d);}while(n>0);return a;};
+  const cat=(...p)=>{let l=0;p.forEach(x=>l+=x.length);const o=new Uint8Array(l);let k=0;p.forEach(x=>{o.set(x,k);k+=x.length;});return o;};
+  const pkt=(hdr,body)=>cat(Uint8Array.from([hdr,...remLen(body.length)]),body);
+
+  class Conn{
+    constructor(url,topic,onmsg){this.url=url;this.topic=topic;this.onmsg=onmsg;this.ws=null;this.buf=new Uint8Array(0);this.alive=false;this.closed=false;this.ping=null;this.pid=1;}
+    open(timeout){
+      return new Promise((res,rej)=>{
+        let done=false;const fail=e=>{if(!done){done=true;try{this.ws&&this.ws.close();}catch(_){}rej(e||new Error('fail'));}};
+        const to=setTimeout(()=>fail(new Error('timeout')),timeout||4500);
+        let ws;try{ws=new WebSocket(this.url,'mqtt');}catch(e){clearTimeout(to);return fail(e);}
+        ws.binaryType='arraybuffer';this.ws=ws;
+        ws.onopen=()=>{ws.send(pkt(0x10,cat(str('MQTT'),Uint8Array.from([4,2,0,45]),str('ae'+rid()))));};
+        ws.onerror=()=>fail(new Error('ws'));
+        ws.onclose=()=>{clearInterval(this.ping);this.alive=false;if(!done){fail(new Error('closed'));}else if(!this.closed&&this.onclose)this.onclose();};
+        ws.onmessage=ev=>{
+          this.buf=cat(this.buf,new Uint8Array(ev.data));
+          for(;;){const b=this.buf;if(b.length<2)break;let m=1,len=0,mul=1,i=1,ok=false;
+            for(;i<b.length&&i<5;i++){len+=(b[i]&127)*mul;mul*=128;if(!(b[i]&128)){ok=true;i++;break;}}
+            if(!ok||b.length<i+len)break;
+            const type=b[0]>>4,body=b.subarray(i,i+len);this.buf=b.slice(i+len);
+            if(type===2){ // CONNACK
+              if(body[1]!==0)return fail(new Error('refused'));
+              ws.send(pkt(0x82,cat(Uint8Array.from([this.pid>>8,this.pid&255]),str(this.topic),Uint8Array.from([0]))));
+            }else if(type===9){ // SUBACK
+              if(!done){done=true;clearTimeout(to);this.alive=true;this.ping=setInterval(()=>{try{ws.send(Uint8Array.from([0xC0,0]));}catch(_){}},20000);res(this);}
+            }else if(type===3){ // PUBLISH
+              const qos=(b[0]>>1)&3;const tl=(body[0]<<8)|body[1];let off=2+tl;if(qos>0)off+=2;
+              try{this.onmsg(td.decode(body.subarray(off)));}catch(_){}
+            }
+          }
+        };
+      });
+    }
+    send(text){const body=cat(str(this.topic),te.encode(text));this.ws.send(pkt(0x30,body));}
+    close(){this.closed=true;clearInterval(this.ping);try{this.ws.close();}catch(_){}}
+  }
+
+  async function connect(topic,onmsg,brokers){
+    let last=null;
+    for(const u of (brokers||window.__AE_BROKERS||BROKERS)){try{const c=new Conn(u,topic,onmsg);await c.open(4500);return c;}catch(e){last=e;}}
+    throw last||new Error('no broker');
+  }
+
+  // room-like object: join / emit / on / leave
+  async function join(name,brokers){
+    const me=rid(),L={};let conn=null,closed=false;
+    const dispatch=(topic,data,peer,isMe)=>{(Object.prototype.hasOwnProperty.call(L,topic)?L[topic]:[]).forEach(fn=>{try{fn({peer,isMe,sameTab:isMe,topic,data});}catch(_){}});};
+    let _fc=0,_ft=0;const onmsg=txt=>{const _n=Date.now();if(_n-_ft>1000){_ft=_n;_fc=0;}if(++_fc>600||typeof txt!=='string'||txt.length>2e6)return;let m;try{m=JSON.parse(txt);}catch(_){return;}if(!m||m.p===me||typeof m.t!=='string')return;dispatch(m.t,m.d,m.p,false);};
+    const topic='aelia1/'+name;
+    conn=await connect(topic,onmsg,brokers);
+    const reconnect=async()=>{for(let k=0;k<8&&!closed;k++){await new Promise(r=>setTimeout(r,1500+k*700));if(closed)return;try{const c=await connect(topic,onmsg,brokers);if(closed){c.close();return;}conn=c;c.onclose=reconnect;return;}catch(_){}}};
+    conn.onclose=reconnect;
+    return{
+      kind:'mqtt',chunk:20000,me,
+      async emit(t,d){const m={t,d:d===undefined?null:d,p:me};const txt=JSON.stringify(m);
+        setTimeout(()=>dispatch(t,JSON.parse(JSON.stringify(m.d)),me,true),0);
+        if(!conn||!conn.alive)throw new Error('offline');
+        if(conn.ws.bufferedAmount>2e6)await new Promise(r=>setTimeout(r,200));
+        conn.send(txt);},
+      on(t,fn){(L[t]=L[t]||[]).push(fn);return()=>{L[t]=(L[t]||[]).filter(x=>x!==fn);};},
+      onPeers(){return()=>{};},
+      async leave(){closed=true;try{conn&&conn.close();}catch(_){}}
+    };
+  }
+  // is any relay reachable from here?
+  async function probe(brokers){
+    try{const c=await connect('aelia1/_probe'+rid(),()=>{},brokers);c.close();return true;}catch(e){return false;}
+  }
+  return{join,probe,BROKERS};
+})();
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const T=s=>new TextEncoder().encode(s),U=u=>new TextDecoder().decode(u);
+const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>(b%36).toString(36)).join('');};
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s);};
+const unb64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
+async function deriveKey(pw,sid){const base=await crypto.subtle.importKey('raw',T(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:T('aelia:'+sid),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function enc(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o);}
+async function dec(key,s){const o=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.subarray(0,12)},key,o.subarray(12)));}
+
+/* ---------- inspect: parse inertly, strip anything active ---------- */
+const URLATTR=['href','src','srcset','action','formaction','poster','data','background','xlink:href','cite','ping','longdesc','manifest','codebase','usemap','icon','lowsrc','dynsrc'];
+function inspect(html){
+  const R={script:0,handler:0,net:0,frame:0,link:0,form:0,meta:0};
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,noscript').forEach(e=>{if(e.localName==='script')R.script++;e.remove();});
+  doc.querySelectorAll('iframe,frame,frameset,object,embed,applet,portal,template').forEach(e=>{R.frame++;e.remove();});
+  doc.querySelectorAll('base').forEach(e=>e.remove());
+  doc.querySelectorAll('meta').forEach(m=>{const h=(m.getAttribute('http-equiv')||'').toLowerCase();if(h){R.meta++;m.remove();}});
+  doc.querySelectorAll('link').forEach(l=>{R.net++;l.remove();});
+  const cleanCss=t=>String(t).replace(/@import[^;{]*;?/gi,()=>{R.net++;return '';}).replace(/expression\s*\(/gi,'(').replace(/url\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi,(m,q,u)=>{const v=u.trim();if(/^data:(image|font|application\/font)/i.test(v)||v==='')return m;R.net++;return 'url()';}).replace(/behavior\s*:[^;}]*/gi,'');
+  doc.querySelectorAll('style').forEach(s=>{s.textContent=cleanCss(s.textContent);});
+  doc.querySelectorAll('form').forEach(f=>{R.form++;});
+  doc.querySelectorAll('*').forEach(el=>{
+    for(const a of Array.from(el.attributes)){
+      const n=a.name.toLowerCase(),v=a.value.trim();
+      if(n.slice(0,2)==='on'){el.removeAttribute(a.name);R.handler++;continue;}
+      if(n==='style'){el.setAttribute('style',cleanCss(a.value));continue;}
+      if(n==='srcdoc'||n==='target'){el.removeAttribute(a.name);continue;}
+      if(URLATTR.indexOf(n)>=0){
+        const isImg=/^data:image\/(png|jpe?g|gif|webp|bmp|avif|svg\+xml)[;,]/i.test(v);
+        if(n==='srcset'){const parts=v.split(',').map(x=>x.trim().split(/\s+/)[0]);if(parts.some(u=>u&&!/^data:image\//i.test(u))){el.removeAttribute(a.name);R.net++;}continue;}
+        if(/^\s*(javascript|vbscript):/i.test(v)){el.removeAttribute(a.name);R.handler++;continue;}
+        if(v===''||v.charAt(0)==='#')continue;
+        if((n==='src'||n==='poster'||n==='background'||n==='xlink:href'||n==='href')&&isImg)continue;
+        if((n==='src'||n==='xlink:href'||n==='href')&&/^data:(audio|video)\//i.test(v)&&/^(audio|video|source)$/i.test(el.localName))continue;
+        el.removeAttribute(a.name);R.net++;
+      }
+    }
+  });
+  const csp="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:; form-action 'none'; base-uri 'none'";
+  const m=doc.createElement('meta');m.setAttribute('http-equiv','Content-Security-Policy');m.setAttribute('content',csp);
+  if(!doc.head)doc.documentElement.insertBefore(doc.createElement('head'),doc.documentElement.firstChild);
+  doc.head.insertBefore(m,doc.head.firstChild);
+  return{html:'<!doctype html>'+doc.documentElement.outerHTML,rep:R};
+}
+
+/* ---------- UI ---------- */
+const sidIn=(/#h-([a-z0-9]{8})/i.exec(location.hash)||[])[1];
+if(!sidIn)$('sidw').hidden=false;
+let busy=false;
+function step(k,state){const li=document.querySelector('#stl li[data-k="'+k+'"]');if(!li)return;li.className=state||'';}
+function steps(cur){for(let i=0;i<4;i++)step(i,i<cur?'ok':(i===cur?'on':''));}
+function fail(msg){busy=false;$('st2').textContent='うまくいきませんでした';$('er2').textContent=msg;$('back').hidden=false;document.querySelectorAll('#stl li.on').forEach(l=>l.className='');$('pb').style.width='0';}
+$('back').addEventListener('click',()=>{$('s2').hidden=true;$('s1').hidden=false;$('er2').textContent='';$('back').hidden=true;$('st2').textContent='受けとっています';$('pc').textContent='';});
+$('cd').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('go').click();});
+$('go').addEventListener('click',async()=>{
+  if(busy)return;
+  const pw=$('cd').value.normalize('NFKC').replace(/[\s\-]/g,'');
+  let sid=sidIn||($('sid').value||'').normalize('NFKC').trim().toLowerCase();
+  const m=/(?:#h-|^)([a-z0-9]{8})$/.exec(sid);sid=m?m[1]:'';
+  $('er').textContent='';
+  if(!pw){$('er').textContent='コードを入れてください';return;}
+  if(!sid){$('er').textContent='ルームIDを入れてください';return;}
+  if(!window.crypto||!crypto.subtle){$('er').textContent='このブラウザでは使えません';return;}
+  busy=true;$('s1').hidden=true;$('s2').hidden=false;$('er2').textContent='';steps(0);$('pb').style.width='4%';
+  let room=null;
+  try{
+    const key=await deriveKey(pw,sid);
+    room=await AeliaNet.join('ah'+sid);const me=room.me;
+    const hello=async()=>room.emit('ah-hello',{n:await enc(key,T('AELIA-HELLO:ゲスト'))});
+    const okP=new Promise((res,rej)=>{
+      room.on('ah-ok',async m=>{if(m.isMe||!m.data||m.data.to!==me||typeof m.data.n!=='string')return;try{const t=U(await dec(key,m.data.n));if(t.indexOf('AELIA-OK:')===0)res(t.slice(9));}catch(e){}});
+      room.on('ah-no',m=>{if(!m.isMe&&m.data&&m.data.to===me)rej(new Error('code'));});
+    });
+    let hostName='',tries=0;
+    const ok=await Promise.race([okP,(async()=>{for(tries=0;tries<4;tries++){await hello();await sleep(4000);}throw new Error('timeout');})()]);
+    hostName=ok;steps(1);$('pb').style.width='12%';
+    // receive
+    const asm={parts:[],got:0,n:0,len:0,id:''};
+    const done=new Promise((res,rej)=>{
+      room.on('ah-file',m=>{
+        if(m.isMe||!m.data||m.data.to!==me||typeof m.data.d!=='string')return;const D=m.data;
+        if(typeof D.id!=='string'||D.id.length>24||!Number.isInteger(D.n)||D.n<1||D.n>=400||!Number.isInteger(D.i)||D.i<0||D.i>=D.n||D.d.length>40000)return;
+        if(!asm.id){asm.id=D.id;asm.n=D.n;}if(D.id!==asm.id||D.n!==asm.n)return;
+        if(asm.parts[D.i]===undefined){if(asm.len+D.d.length>8e6){rej(new Error('big'));return;}asm.len+=D.d.length;asm.parts[D.i]=D.d;asm.got++;
+          const p=asm.got/asm.n;$('pb').style.width=(12+p*58)+'%';$('pc').textContent=Math.floor(p*100)+'%';}
+        if(asm.got>=asm.n)res(asm.parts.join(''));
+      });
+    });
+    const want=async()=>room.emit('ah-want',{n:await enc(key,T('AELIA-WANT:'+rand(6)))});
+    await want();
+    const payload=await Promise.race([done,(async()=>{for(let k=0;k<4;k++){await sleep(12000);if(asm.got>=asm.n&&asm.n>0)return new Promise(()=>{});if(asm.got===0)await want();}throw new Error('timeout');})()]);
+    try{room.emit('ah-bye',{});}catch(e){}try{room.leave();}catch(e){}room=null;
+    steps(2);$('pb').style.width='78%';$('pc').textContent='';
+    const o=JSON.parse(U(await dec(key,payload)));
+    if(!o||typeof o.h!=='string'||o.h.length>4e6)throw new Error('bad');
+    await sleep(450);
+    const r=inspect(o.h);
+    steps(3);$('pb').style.width='94%';await sleep(450);
+    show(typeof o.n==='string'?o.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,80):'HTML',r);
+  }catch(e){
+    try{room&&room.leave();}catch(x){}
+    const c=e&&e.message;
+    fail(c==='code'?'コードがちがうみたいです。もういちど、たしかめてください。':c==='timeout'?'つながりませんでした。コードとQRを、たしかめてください。':c==='big'?'大きすぎて受けとれませんでした。':'受けとれませんでした。もういちど、おためしください。');
+  }
+});
+function show(name,r){
+  steps(4);$('pb').style.width='100%';
+  $('fr').srcdoc=r.html;$('vn').textContent=name;$('c1').hidden=true;$('v').hidden=false;
+  const L=[['スクリプト',r.rep.script,'動かさず、取りのぞきました'],['イベント処理・危険なリンク',r.rep.handler,'取りのぞきました'],['外部への接続',r.rep.net,'取りのぞきました'],['埋め込み',r.rep.frame,'取りのぞきました'],['自動で切りかわる設定',r.rep.meta,'取りのぞきました']];
+  const found=L.filter(x=>x[1]>0);
+  $('rs').textContent=found.length?'このHTMLの中の、次のものは動かさないようにして表示しています。':'動かないようにして、安全に表示しています。';
+  $('rl').innerHTML='';
+  (found.length?found:[['問題になるものは','見つかりませんでした','']]).forEach(x=>{const li=document.createElement('li');if(!found.length)li.className='z';const b=document.createElement('span');b.textContent=x[0];const s=document.createElement('small');s.textContent=found.length?x[1]+'件':x[1];li.appendChild(b);li.appendChild(s);$('rl').appendChild(li);});
+}
+$('vr').addEventListener('click',()=>{$('rp').hidden=false;});
+$('rx').addEventListener('click',()=>{$('rp').hidden=true;});
+$('rp').addEventListener('pointerdown',e=>{if(e.target===$('rp'))$('rp').hidden=true;});
+$('vx').addEventListener('click',()=>{$('v').hidden=true;$('fr').srcdoc='';$('c1').hidden=false;$('s2').hidden=true;$('s1').hidden=false;$('cd').value='';busy=false;$('st2').textContent='受けとっています';$('pb').style.width='0';steps(0);});
+})();
+</script></body></html>

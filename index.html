@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-D0MXMLjJb16PVhaSV6INetZff9TKUF/oP3027Wjr78Y='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-i2va+83k0bk/7x3eztmHLySE7BtERSc7bwJdIei+AtY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -2340,7 +2340,103 @@ const AeliaShare=(function(){
     if(sidIn)setTimeout(()=>joinForm(sidIn,true),200);
     return R;
   }
-  return{init,css,menuButtons,hostFormHTML,qrHTML,APP_URL};
+  return{init,css,menuButtons,hostFormHTML,qrHTML,APP_URL,x:{deriveKey,enc,dec,rand,newCode,T,U,hasCrypto,getAppUrl}};
+})();
+
+/* ---------- HTML file share (host) ---------- */
+const AeliaHtmlShare=(function(){
+  const MAXB=2*1024*1024;
+  const fmtCode=c=>String(c||'').replace(/^(\d{4})(\d+)$/,'$1 $2');
+  const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function init(o){
+    const {ui}=o;const X=AeliaShare.x;const root=ui.ui;const toast=t=>ui.toast(t);
+    AeliaShare.css();
+    const H={room:null,sid:null,key:null,code:null,name:'',size:0,html:'',guests:new Map(),modal:null};
+    const tools=ui.panel.querySelector('.tools');
+    const btn=document.createElement('button');btn.type='button';btn.className='tbtn';btn.dataset.sh='html';
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/></svg><span>HTML共有</span>';
+    tools.appendChild(btn);
+    btn.addEventListener('click',()=>{ui.closePanel();open();});
+    function modal(html){const m=document.createElement('div');m.className='sh-modal';m.innerHTML='<div class="sh-box">'+html+'</div>';
+      m.addEventListener('pointerdown',e=>{if(e.target===m)m.remove();});root.appendChild(m);return m;}
+    const viewBase=()=>{const b=X.getAppUrl().replace(/#.*$/,'');if(!b)return '';return /join\.html$/.test(b)?b.replace(/join\.html$/,'view.html'):b.replace(/[^\/]*$/,'view.html');};
+    const mkUrl=()=>{const b=viewBase();return b?b+'#h-'+H.sid:'';};
+    function open(){
+      if(H.room)return panel();
+      if(!X.hasCrypto()){toast('この環境では、共有が使えません');return;}
+      const m=modal('<h3>HTMLファイルを共有</h3><p>HTMLファイルを入れると、QRと<b>コード</b>が自動でできるよ。受けとった人の画面で、中身を調べてから開くよ。</p>'+
+        '<label class="ah-drop" data-drop style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;border:2px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.05);cursor:pointer;text-align:center;padding:14px;font-size:13px;color:var(--ink2)"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:var(--acc1);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V5M8 9l4-4 4 4M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span><b style="color:var(--ink)">ここを押して、ファイルをえらぶ</b><br>（ここにドラッグしてもOK）</span><input type="file" data-f accept=".html,.htm,text/html" hidden></label>'+
+        '<div class="sh-err" data-e></div><div class="row"><button type="button" data-c>やめる</button></div>');
+      const inp=m.querySelector('[data-f]'),drop=m.querySelector('[data-drop]'),er=m.querySelector('[data-e]');
+      m.querySelector('[data-c]').addEventListener('click',()=>m.remove());
+      const take=async f=>{er.textContent='';if(!f)return;
+        if(!/\.html?$/i.test(f.name)&&!/html/i.test(f.type)){er.textContent='HTMLファイル（.html）をえらんでね';return;}
+        if(f.size>MAXB){er.textContent='ファイルが大きすぎます（2MBまで）';return;}
+        if(!f.size){er.textContent='からっぽのファイルです';return;}
+        drop.innerHTML='<span><span class="sh-spin"></span>つくっています…</span>';
+        let html='';try{const buf=await f.arrayBuffer();try{html=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){html=new TextDecoder('shift_jis').decode(buf);}}catch(e){er.textContent='ファイルを読めませんでした';return;}
+        if(!/<\s*(!doctype|html|head|body|div|p|h[1-6]|svg|table|style|span|a|img|section|main|ul)\b/i.test(html)){er.textContent='HTMLのファイルではないようです';return;}
+        const ok=await start(f.name,html,f.size);m.remove();if(ok)panel();else{er.textContent='';}
+      };
+      inp.addEventListener('change',()=>take(inp.files&&inp.files[0]));
+      ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.style.borderColor='var(--acc1)';}));
+      ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.style.borderColor='';}));
+      drop.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];take(f);});
+    }
+    async function start(name,html,size){
+      try{
+        H.sid=X.rand(8);H.code=X.newCode();H.key=await X.deriveKey(H.code,H.sid);H.name=name;H.html=html;H.size=size;H.guests.clear();
+        H.room=await AeliaNet.join('ah'+H.sid);
+        const bad={n:0,t:0,until:0};
+        H.room.on('ah-hello',async m=>{
+          if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
+          if(bad.until>Date.now())return;
+          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-HELLO:')!==0)throw 0;
+            const had=H.guests.has(m.peer);if(!had&&H.guests.size>=30)throw 0;
+            if(!had)H.guests.set(m.peer,{sent:0,got:false});
+            await H.room.emit('ah-ok',{to:m.peer,n:await X.enc(H.key,X.T('AELIA-OK:'+name))});refresh();
+          }catch(e){const now=Date.now();if(now-bad.t>60000){bad.n=0;bad.t=now;}bad.n++;if(bad.n>=10){bad.until=now+60000;bad.n=0;}H.room.emit('ah-no',{to:m.peer}).catch(()=>{});}
+        });
+        H.room.on('ah-want',async m=>{
+          if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
+          const g=H.guests.get(m.peer);if(!g)return;const now=Date.now();if(now-g.sent<8000)return;
+          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-WANT:')!==0)return;}catch(e){return;}
+          g.sent=now;await sendFile(m.peer,g);
+        });
+        H.room.on('ah-bye',m=>{if(H.guests.delete(m.peer))refresh();});
+        return true;
+      }catch(e){toast('つなげませんでした。ネットにつながっているか、たしかめてね');try{H.room&&H.room.leave();}catch(x){}H.room=null;return false;}
+    }
+    async function sendFile(peer,g){
+      try{
+        const s=await X.enc(H.key,X.T(JSON.stringify({n:H.name,h:H.html})));
+        const CH=H.room.chunk||20000,id=X.rand(6),n=Math.ceil(s.length/CH);
+        for(let i=0;i<n;i++){if(!H.room)return;await H.room.emit('ah-file',{to:peer,id,i,n,d:s.slice(i*CH,(i+1)*CH)});if(i%6===5)await new Promise(r=>setTimeout(r,30));}
+        g.got=true;refresh();
+      }catch(e){}
+    }
+    function panel(){
+      if(H.modal&&H.modal.isConnected)H.modal.remove();
+      const m=H.modal=modal('<h3>QRを読みとってもらってね</h3><p>読みとった人の画面に、コードを入れるページが出るよ。下の<b>コード</b>を見せて、入れてもらってね。</p>'+
+        '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);font-size:12.5px;margin-bottom:6px"><span>📄</span><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(H.name)+'</b><small style="color:var(--ink2)">'+kb(H.size)+'</small></div>'+
+        '<div class="sh-qr"><canvas></canvas><small style="color:var(--ink2)">つなぐためのコード（相手が入力）</small><div class="sh-code big">'+fmtCode(H.code)+'</div><small style="color:var(--ink2)">QRが読めないときは、ルームID <b style="letter-spacing:.1em">'+H.sid+'</b> も入力</small></div>'+
+        '<div class="row" style="margin:6px 0 0"><button type="button" data-sl>リンクを送る</button><button type="button" data-cl>リンクをコピー</button></div>'+
+        '<div class="sh-guests" data-g></div><div class="row"><button type="button" data-end>おわる</button><button type="button" class="go" data-c>とじる</button></div>');
+      try{AeliaQR.draw(m.querySelector('canvas'),mkUrl()||('aelia-html:'+H.sid),440);}catch(e){}
+      m.querySelector('[data-sl]').addEventListener('click',async()=>{const u=mkUrl();if(!u)return;try{if(navigator.share){await navigator.share({title:'Aelia',text:'HTMLを受けとるページです。教えてもらったコードを入れてね。',url:u});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(u);toast('リンクをコピーしたよ');}catch(e){toast('コピーできませんでした');}});
+      m.querySelector('[data-cl]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mkUrl());toast('リンクをコピーしたよ');}catch(e){toast('コピーできませんでした');}});
+      m.querySelector('[data-c]').addEventListener('click',()=>m.remove());
+      m.querySelector('[data-end]').addEventListener('click',()=>{end();m.remove();});
+      refresh();
+    }
+    function refresh(){const m=H.modal;if(!m||!m.isConnected)return;const g=m.querySelector('[data-g]');if(!g)return;
+      const all=H.guests.size,got=[...H.guests.values()].filter(x=>x.got).length;
+      g.textContent=all?'つながった人：'+all+'人　受けとった人：'+got+'人':'まだ、だれもつながっていないよ';}
+    function end(){try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.html='';H.guests.clear();toast('HTML共有をおわりました');}
+    return H;
+  }
+  return{init};
 })();
 
 /* ---------- menu 2: save / history / 3D star button ---------- */
@@ -4151,6 +4247,7 @@ function boot(){
   const ui=buildUI(stage,board);
   const chatApi=bindChat(ui,board);
   try{window.__aeShare=AeliaShare.init({ui,board,stage,askAI:chatApi.ask,getSample});}catch(err){console.error('share init',err);}
+  try{AeliaHtmlShare.init({ui});}catch(err){console.error('html share init',err);}
   try{AeliaMenu2.init({ui,board});}catch(err){console.error('menu2 init',err);}
   try{AeliaVer.init({ui});}catch(err){console.error('ver init',err);}
   try{AeliaHome.init({ui,board});}catch(err){console.error('home init',err);}
