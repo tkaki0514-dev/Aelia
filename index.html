@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-i2va+83k0bk/7x3eztmHLySE7BtERSc7bwJdIei+AtY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-X9nzmGG8+JGMeWIIHLExfFrncNUf6XWSOPnEHZoSAT0='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -2353,11 +2353,6 @@ const AeliaHtmlShare=(function(){
     const {ui}=o;const X=AeliaShare.x;const root=ui.ui;const toast=t=>ui.toast(t);
     AeliaShare.css();
     const H={room:null,sid:null,key:null,code:null,name:'',size:0,html:'',guests:new Map(),modal:null};
-    const tools=ui.panel.querySelector('.tools');
-    const btn=document.createElement('button');btn.type='button';btn.className='tbtn';btn.dataset.sh='html';
-    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/></svg><span>HTML共有</span>';
-    tools.appendChild(btn);
-    btn.addEventListener('click',()=>{ui.closePanel();open();});
     function modal(html){const m=document.createElement('div');m.className='sh-modal';m.innerHTML='<div class="sh-box">'+html+'</div>';
       m.addEventListener('pointerdown',e=>{if(e.target===m)m.remove();});root.appendChild(m);return m;}
     const viewBase=()=>{const b=X.getAppUrl().replace(/#.*$/,'');if(!b)return '';return /join\.html$/.test(b)?b.replace(/join\.html$/,'view.html'):b.replace(/[^\/]*$/,'view.html');};
@@ -2434,6 +2429,7 @@ const AeliaHtmlShare=(function(){
       const all=H.guests.size,got=[...H.guests.values()].filter(x=>x.got).length;
       g.textContent=all?'つながった人：'+all+'人　受けとった人：'+got+'人':'まだ、だれもつながっていないよ';}
     function end(){try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.html='';H.guests.clear();toast('HTML共有をおわりました');}
+    H.open=open;
     return H;
   }
   return{init};
@@ -2973,6 +2969,7 @@ const MARKS={ // marks used by the app itself (home screen, buttons)
  explain:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
  web:'<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 10L6.5 6.5M14 10.5l3.5-3M10 14l-3.5 3.5M14 14l3.5 3"/>',
  lab:'<path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 15h9"/>',
+ code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/>',
  film:'<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M17 9h5M2 15h5M17 15h5"/>',
  home:ICONS.home
 };
@@ -4127,6 +4124,7 @@ const AeliaHome=(function(){
      +'<button type="button" class="ht" data-h="viz">'+mk('lab')+'<b>視覚化体験</b><span>回路の電気の流れ・原子・地震の揺れを見て学ぶ</span></button>'
      +'<button type="button" class="ht" data-h="movies">'+mk('film')+'<b>ムービー</b><span>動作方法・新機能をまとめて選べる</span></button>'
      +'<button type="button" class="ht" data-h="qr">'+mk('qr')+'<b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
+     +'<button type="button" class="ht" data-h="html">'+mk('code')+'<b>HTMLを共有</b><span>HTMLファイルを、QRとコードで送る</span></button>'
      +'<button type="button" class="ht" data-h="install" hidden>'+mk('download')+'<b>アプリとしてダウンロード</b><span>この端末にインストールして使う</span></button></div>'
      +'<div class="hbk" style="display:flex;gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:wrap"><button type="button" data-h="bk" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #cfdcea;background:#fff;color:#26343a;cursor:pointer;width:auto">データをバックアップ保存</button><button type="button" data-h="about" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #bcd3f5;background:#eaf2ff;color:#1d4fbf;font-weight:700;cursor:pointer;width:auto">アプリ概要</button><button type="button" data-h="rs" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #cfdcea;background:#fff;color:#26343a;cursor:pointer;width:auto">バックアップから復元</button><a href="https://tkaki0514-dev.github.io/Aelia/site/" rel="noopener noreferrer" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #f2c4d6;background:#fff0f6;color:#c2457a;font-weight:700;text-decoration:none;display:inline-block;width:auto">Webページはこちら</a><input type="file" accept=".json,application/json" hidden data-h-file></div>'
      +'<div class="mvpick" hidden><div class="mvb"><h3>ムービーを選ぶ</h3>'
@@ -4207,6 +4205,7 @@ const AeliaHome=(function(){
       else if(k==='movies'){el.querySelector('.mvpick').hidden=false;}
       else if(k==='mvclose'){el.querySelector('.mvpick').hidden=true;}
       else if(k==='qr'){hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
+      else if(k==='html'){hide();if(window.__aeHtml)window.__aeHtml.open();}
       else if(k==='install'){doInstall();}
       else if(k==='slides'){hide();AeliaSlides.open();}
       else if(k==='how'){el.querySelector('.mvpick').hidden=true;hide();api.ui.replay.click();}
@@ -4247,7 +4246,7 @@ function boot(){
   const ui=buildUI(stage,board);
   const chatApi=bindChat(ui,board);
   try{window.__aeShare=AeliaShare.init({ui,board,stage,askAI:chatApi.ask,getSample});}catch(err){console.error('share init',err);}
-  try{AeliaHtmlShare.init({ui});}catch(err){console.error('html share init',err);}
+  try{window.__aeHtml=AeliaHtmlShare.init({ui});}catch(err){console.error('html share init',err);}
   try{AeliaMenu2.init({ui,board});}catch(err){console.error('menu2 init',err);}
   try{AeliaVer.init({ui});}catch(err){console.error('ver init',err);}
   try{AeliaHome.init({ui,board});}catch(err){console.error('home init',err);}
