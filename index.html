@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-fr5Z6g5PW1iD1wWZqfLq5srlbImkJOlIqB6im2GRAKY='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-47ZNzcoWyC0vSmAEWPkPx458AiCEhVdmPduSmc6mWNc='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -1902,9 +1902,9 @@ const AeliaShare=(function(){
   const clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16);
   const hasCrypto=()=>!!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
 
-  async function deriveKey(pw,sid){
+  async function deriveKey(pw,sid,it){
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-    return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('aelia:'+sid),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('aelia:'+sid),iterations:it||250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   }
   async function enc(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o);}
   async function dec(key,s){const o=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.subarray(0,12)},key,o.subarray(12)));}
@@ -2352,7 +2352,9 @@ const AeliaHtmlShare=(function(){
   function init(o){
     const {ui}=o;const X=AeliaShare.x;const root=ui.ui;const toast=t=>ui.toast(t);
     AeliaShare.css();
-    const H={room:null,sid:null,key:null,code:null,name:'',size:0,html:'',guests:new Map(),modal:null};
+    const H={room:null,sid:null,key:null,code:null,name:'',size:0,html:'',guests:new Map(),modal:null,timer:0};
+    const ITER=600000,LIFE=60*60*1000;
+    const newCode10=()=>{let o='';while(o.length<10){const a=crypto.getRandomValues(new Uint8Array(16));for(const b of a){if(b<250&&o.length<10)o+=String(b%10);}}return o;};
     function modal(html){const m=document.createElement('div');m.className='sh-modal';m.innerHTML='<div class="sh-box">'+html+'</div>';
       m.addEventListener('pointerdown',e=>{if(e.target===m)m.remove();});root.appendChild(m);return m;}
     const viewBase=()=>{const b=X.getAppUrl().replace(/#.*$/,'');if(!b)return '';return /join\.html$/.test(b)?b.replace(/join\.html$/,'view.html'):b.replace(/[^\/]*$/,'view.html');};
@@ -2381,13 +2383,16 @@ const AeliaHtmlShare=(function(){
     }
     async function start(name,html,size){
       try{
-        H.sid=X.rand(8);H.code=X.newCode();H.key=await X.deriveKey(H.code,H.sid);H.name=name;H.html=html;H.size=size;H.guests.clear();
+        H.sid=X.rand(8);H.code=newCode10();H.key=await X.deriveKey(H.code,H.sid,ITER);H.name=name;H.html=html;H.size=size;H.guests.clear();
         H.room=await AeliaNet.join('ah'+H.sid);
-        const bad={n:0,t:0,until:0};
+        const bad={n:0,t:0,until:0};const seen=new Set();
+        const fresh=t=>{if(seen.has(t))return false;if(seen.size>800)seen.clear();seen.add(t);return true;};
+        clearTimeout(H.timer);H.timer=setTimeout(()=>{if(H.room){end();try{toast('時間がたったので、共有をおわりました');}catch(e){}}},LIFE);
         H.room.on('ah-hello',async m=>{
           if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
           if(bad.until>Date.now())return;
           try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-HELLO:')!==0)throw 0;
+            if(!fresh(t))return;
             const had=H.guests.has(m.peer);if(!had&&H.guests.size>=30)throw 0;
             if(!had)H.guests.set(m.peer,{sent:0,got:false});
             await H.room.emit('ah-ok',{to:m.peer,n:await X.enc(H.key,X.T('AELIA-OK:'+name))});refresh();
@@ -2396,7 +2401,7 @@ const AeliaHtmlShare=(function(){
         H.room.on('ah-want',async m=>{
           if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
           const g=H.guests.get(m.peer);if(!g)return;const now=Date.now();if(now-g.sent<8000)return;
-          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-WANT:')!==0)return;}catch(e){return;}
+          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-WANT:')!==0||!fresh(t))return;}catch(e){return;}
           g.sent=now;await sendFile(m.peer,g);
         });
         H.room.on('ah-bye',m=>{if(H.guests.delete(m.peer))refresh();});
@@ -2428,7 +2433,7 @@ const AeliaHtmlShare=(function(){
     function refresh(){const m=H.modal;if(!m||!m.isConnected)return;const g=m.querySelector('[data-g]');if(!g)return;
       const all=H.guests.size,got=[...H.guests.values()].filter(x=>x.got).length;
       g.textContent=all?'つながった人：'+all+'人　受けとった人：'+got+'人':'まだ、だれもつながっていないよ';}
-    function end(){try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.html='';H.guests.clear();toast('HTML共有をおわりました');}
+    function end(){clearTimeout(H.timer);try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.html='';H.guests.clear();toast('HTML共有をおわりました');}
     H.open=open;
     return H;
   }
