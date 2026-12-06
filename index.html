@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-47ZNzcoWyC0vSmAEWPkPx458AiCEhVdmPduSmc6mWNc='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-oS+aNxy2ZTZj2KcuZq92ekPDJ9hclcX5YujmlqFBbTI='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -4129,7 +4129,6 @@ const AeliaHome=(function(){
      +'<button type="button" class="ht" data-h="viz">'+mk('lab')+'<b>視覚化体験</b><span>回路の電気の流れ・原子・地震の揺れを見て学ぶ</span></button>'
      +'<button type="button" class="ht" data-h="movies">'+mk('film')+'<b>ムービー</b><span>動作方法・新機能をまとめて選べる</span></button>'
      +'<button type="button" class="ht" data-h="qr">'+mk('qr')+'<b>QRでつなぐ</b><span>ほかの端末と連動する</span></button>'
-     +'<button type="button" class="ht" data-h="html">'+mk('code')+'<b>HTMLを共有</b><span>HTMLファイルを、QRとコードで送る</span></button>'
      +'<button type="button" class="ht" data-h="install" hidden>'+mk('download')+'<b>アプリとしてダウンロード</b><span>この端末にインストールして使う</span></button></div>'
      +'<div class="hbk" style="display:flex;gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:wrap"><button type="button" data-h="bk" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #cfdcea;background:#fff;color:#26343a;cursor:pointer;width:auto">データをバックアップ保存</button><button type="button" data-h="about" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #bcd3f5;background:#eaf2ff;color:#1d4fbf;font-weight:700;cursor:pointer;width:auto">アプリ概要</button><button type="button" data-h="rs" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #cfdcea;background:#fff;color:#26343a;cursor:pointer;width:auto">バックアップから復元</button><a href="https://tkaki0514-dev.github.io/Aelia/site/" rel="noopener noreferrer" style="font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;border:1px solid #f2c4d6;background:#fff0f6;color:#c2457a;font-weight:700;text-decoration:none;display:inline-block;width:auto">Webページはこちら</a><input type="file" accept=".json,application/json" hidden data-h-file></div>'
      +'<div class="mvpick" hidden><div class="mvb"><h3>ムービーを選ぶ</h3>'
@@ -4137,7 +4136,11 @@ const AeliaHome=(function(){
      +'<button type="button" data-h="m13">'+mk('spark')+'<span><b>Ver.1.3.0 新機能ムービー</b><small>スライド機能などを紹介</small></span></button>'
      +'<button type="button" data-h="mad">'+mk('lab')+'<span><b>視覚化体験 紹介ムービー</b><small>紹介ムービー</small></span></button>'
      +'<button type="button" data-h="movie">'+mk('spark')+'<span><b>Ver.1.2.0 新機能ムービー</b><small>前のバージョンの紹介</small></span></button>'
-     +'<button type="button" class="cl" data-h="mvclose">閉じる</button></div></div>';
+     +'<button type="button" class="cl" data-h="mvclose">閉じる</button></div></div>'
+     +'<div class="mvpick qrp" hidden><div class="mvb"><h3>QRでつなぐ</h3>'
+     +'<button type="button" data-h="qrscreen">'+mk('qr')+'<span><b>ほかの端末とつなぐ</b><small>画面・画像・データを共有する</small></span></button>'
+     +'<button type="button" data-h="qrhtml">'+mk('code')+'<span><b>HTMLファイルを共有</b><small>QRとコードで、HTMLを送る</small></span></button>'
+     +'<button type="button" class="cl" data-h="qrclose">閉じる</button></div></div>';
     document.body.appendChild(el);
 
   function aboutOpen(){
@@ -4207,16 +4210,18 @@ const AeliaHome=(function(){
       else if(k==='viz'){hide();AeliaViz.open();}
       else if(k==='explain'){hide();AeliaTools.explain();}
       else if(k==='wmap'){hide();AeliaTools.web();}
-      else if(k==='movies'){el.querySelector('.mvpick').hidden=false;}
-      else if(k==='mvclose'){el.querySelector('.mvpick').hidden=true;}
-      else if(k==='qr'){hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
-      else if(k==='html'){hide();if(window.__aeHtml)window.__aeHtml.open();}
+      else if(k==='movies'){el.querySelector('.mvpick:not(.qrp)').hidden=false;}
+      else if(k==='mvclose'){el.querySelector('.mvpick:not(.qrp)').hidden=true;}
+      else if(k==='qr'){el.querySelector('.qrp').hidden=false;}
+      else if(k==='qrclose'){el.querySelector('.qrp').hidden=true;}
+      else if(k==='qrscreen'){el.querySelector('.qrp').hidden=true;hide();const b=document.querySelector('[data-sh=share]');if(b)b.click();}
+      else if(k==='qrhtml'){el.querySelector('.qrp').hidden=true;hide();if(window.__aeHtml)window.__aeHtml.open();}
       else if(k==='install'){doInstall();}
       else if(k==='slides'){hide();AeliaSlides.open();}
-      else if(k==='how'){el.querySelector('.mvpick').hidden=true;hide();api.ui.replay.click();}
-      else if(k==='mad'){el.querySelector('.mvpick').hidden=true;hide();try{AeliaAd.run();}catch(x){console.error(x);}}
-      else if(k==='m13'){el.querySelector('.mvpick').hidden=true;hide();try{AeliaVer.run13();}catch(x){}}
-      else if(k==='movie'){el.querySelector('.mvpick').hidden=true;hide();try{AeliaVer.run();}catch(x){}}
+      else if(k==='how'){el.querySelector('.mvpick:not(.qrp)').hidden=true;hide();api.ui.replay.click();}
+      else if(k==='mad'){el.querySelector('.mvpick:not(.qrp)').hidden=true;hide();try{AeliaAd.run();}catch(x){console.error(x);}}
+      else if(k==='m13'){el.querySelector('.mvpick:not(.qrp)').hidden=true;hide();try{AeliaVer.run13();}catch(x){}}
+      else if(k==='movie'){el.querySelector('.mvpick:not(.qrp)').hidden=true;hide();try{AeliaVer.run();}catch(x){}}
     });
   }
   let dip=null;
