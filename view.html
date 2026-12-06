@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CybeXSA8UL9eAIoD8aJH1x8/S7mR1wG5lp36aEpQcQY='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z7bS2d1HFyE2IYfP5T1T9Gr2BdmrvLmsa+k5wIOzUc0='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -294,7 +294,7 @@ $('go').addEventListener('click',async()=>{
 let cur=null,mode='static';
 function setMode(m){
   const fr=$('fr');mode=m;
-  if(m==='run'){fr.removeAttribute('srcdoc');fr.setAttribute('sandbox','allow-scripts');fr.src='frame.html';fr.onload=()=>{try{fr.contentWindow.postMessage({h:cur.active},'*');}catch(e){}};}
+  if(m==='run'){fr.removeAttribute('srcdoc');fr.setAttribute('sandbox','allow-scripts allow-modals');fr.src='frame.html';fr.onload=()=>{try{fr.contentWindow.postMessage({h:cur.active},'*');}catch(e){}};}
   else{fr.onload=null;fr.removeAttribute('src');fr.setAttribute('sandbox','');fr.srcdoc=cur.html;}
   $('vm').textContent=m==='run'?'動きを止める':'動かす';
   $('vs').textContent=m==='run'?'外の世界から切りはなして、動かしています':'動かさずに、安全に表示しています';
