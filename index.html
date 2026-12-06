@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-oS+aNxy2ZTZj2KcuZq92ekPDJ9hclcX5YujmlqFBbTI='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVrzsVXjRCbJqNgZLP+u8Y/+C+E/ZArq5KqvzrqSKjQ=' 'sha256-JdPwBB+ThXHqop5ci5LKyYjmFPIIXCTZl71nPZw5gkc='; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>
 (function(){'use strict';
@@ -2345,14 +2345,16 @@ const AeliaShare=(function(){
 
 /* ---------- HTML file share (host) ---------- */
 const AeliaHtmlShare=(function(){
-  const MAXB=10*1024*1024;
+  const MAXB=100*1024*1024,RAW=15000;
+  const b64=u8=>{let o='';for(let i=0;i<u8.length;i+=8192)o+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(o);};
+  async function encC(key,bytes,aad){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(aad)},key,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o);}
   const fmtCode=c=>String(c||'').replace(/^(\d{4})(\d+)$/,'$1 $2');
   const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function init(o){
     const {ui}=o;const X=AeliaShare.x;const root=ui.ui;const toast=t=>ui.toast(t);
     AeliaShare.css();
-    const H={room:null,sid:null,key:null,code:null,name:'',size:0,html:'',guests:new Map(),modal:null,timer:0};
+    const H={room:null,sid:null,key:null,code:null,name:'',size:0,bytes:null,enc:'utf-8',fid:'',guests:new Map(),modal:null,timer:0};
     const ITER=600000,LIFE=60*60*1000;
     const newCode10=()=>{let o='';while(o.length<10){const a=crypto.getRandomValues(new Uint8Array(16));for(const b of a){if(b<250&&o.length<10)o+=String(b%10);}}return o;};
     function modal(html){const m=document.createElement('div');m.className='sh-modal';m.innerHTML='<div class="sh-box">'+html+'</div>';
@@ -2369,21 +2371,22 @@ const AeliaHtmlShare=(function(){
       m.querySelector('[data-c]').addEventListener('click',()=>m.remove());
       const take=async f=>{er.textContent='';if(!f)return;
         if(!/\.html?$/i.test(f.name)&&!/html/i.test(f.type)){er.textContent='HTMLファイル（.html）をえらんでね';return;}
-        if(f.size>MAXB){er.textContent='ファイルが大きすぎます（10MBまで）';return;}
+        if(f.size>MAXB){er.textContent='ファイルが大きすぎます（100MBまで）';return;}
         if(!f.size){er.textContent='からっぽのファイルです';return;}
         drop.innerHTML='<span><span class="sh-spin"></span>つくっています…</span>';
-        let html='';try{const buf=await f.arrayBuffer();try{html=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){html=new TextDecoder('shift_jis').decode(buf);}}catch(e){er.textContent='ファイルを読めませんでした';return;}
-        if(!/<\s*(!doctype|html|head|body|div|p|h[1-6]|svg|table|style|span|a|img|section|main|ul)\b/i.test(html)){er.textContent='HTMLのファイルではないようです';return;}
-        const ok=await start(f.name,html,f.size);m.remove();if(ok)panel();else{er.textContent='';}
+        let bytes=null,enc='utf-8';try{bytes=new Uint8Array(await f.arrayBuffer());}catch(e){er.textContent='ファイルを読めませんでした';return;}
+        const head=bytes.subarray(0,65536);let hs='';try{hs=new TextDecoder('utf-8',{fatal:true}).decode(head,{stream:true});}catch(e){enc='shift_jis';try{hs=new TextDecoder('shift_jis').decode(head);}catch(x){hs='';}}
+        if(!/<\s*(!doctype|html|head|body|div|p|h[1-6]|svg|table|style|span|a|img|section|main|ul|script)\b/i.test(hs)){er.textContent='HTMLのファイルではないようです';return;}
+        const ok=await start(f.name,bytes,enc,f.size);m.remove();if(ok)panel();else{er.textContent='';}
       };
       inp.addEventListener('change',()=>take(inp.files&&inp.files[0]));
       ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.style.borderColor='var(--acc1)';}));
       ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.style.borderColor='';}));
       drop.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];take(f);});
     }
-    async function start(name,html,size){
+    async function start(name,bytes,enc,size){
       try{
-        H.sid=X.rand(8);H.code=newCode10();H.key=await X.deriveKey(H.code,H.sid,ITER);H.name=name;H.html=html;H.size=size;H.guests.clear();
+        H.sid=X.rand(8);H.code=newCode10();H.key=await X.deriveKey(H.code,H.sid,ITER);H.name=name;H.bytes=bytes;H.enc=enc;H.size=size;H.fid=X.rand(8);H.guests.clear();
         H.room=await AeliaNet.join('ah'+H.sid);
         const bad={n:0,t:0,until:0};const seen=new Set();
         const fresh=t=>{if(seen.has(t))return false;if(seen.size>800)seen.clear();seen.add(t);return true;};
@@ -2399,21 +2402,30 @@ const AeliaHtmlShare=(function(){
           }catch(e){const now=Date.now();if(now-bad.t>60000){bad.n=0;bad.t=now;}bad.n++;if(bad.n>=10){bad.until=now+60000;bad.n=0;}H.room.emit('ah-no',{to:m.peer}).catch(()=>{});}
         });
         H.room.on('ah-want',async m=>{
-          if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>600)return;
-          const g=H.guests.get(m.peer);if(!g)return;const now=Date.now();if(now-g.sent<8000)return;
-          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-WANT:')!==0||!fresh(t))return;}catch(e){return;}
-          g.sent=now;await sendFile(m.peer,g);
+          if(m.isMe||!m.data||typeof m.data.n!=='string'||m.data.n.length>4000)return;
+          const g=H.guests.get(m.peer);if(!g)return;const now=Date.now();
+          let miss=null;
+          try{const t=X.U(await X.dec(H.key,m.data.n));if(t.indexOf('AELIA-WANT:')!==0||!fresh(t))return;
+            const k=t.indexOf('|');if(k>=0){miss=t.slice(k+1).split(',').map(Number).filter(x=>Number.isInteger(x)&&x>=0).slice(0,400);}}catch(e){return;}
+          if(miss){if(now-(g.sm||0)<2500)return;g.sm=now;}else{if(now-g.sent<8000)return;g.sent=now;}
+          await sendFile(m.peer,g,miss);
         });
         H.room.on('ah-bye',m=>{if(H.guests.delete(m.peer))refresh();});
         return true;
       }catch(e){toast('つなげませんでした。ネットにつながっているか、たしかめてね');try{H.room&&H.room.leave();}catch(x){}H.room=null;return false;}
     }
-    async function sendFile(peer,g){
+    async function sendFile(peer,g,miss){
       try{
-        const s=await X.enc(H.key,X.T(JSON.stringify({n:H.name,h:H.html})));
-        const CH=H.room.chunk||20000,id=X.rand(6),n=Math.ceil(s.length/CH);
-        for(let i=0;i<n;i++){if(!H.room)return;await H.room.emit('ah-file',{to:peer,id,i,n,d:s.slice(i*CH,(i+1)*CH)});if(i%6===5)await new Promise(r=>setTimeout(r,30));}
-        g.got=true;refresh();
+        const bytes=H.bytes;if(!bytes)return;const id=H.fid,n=Math.max(1,Math.ceil(bytes.length/RAW));
+        const list=miss&&miss.length?miss.filter(i=>i<n):Array.from({length:n},(_,i)=>i);
+        let c=0;
+        for(const i of list){if(!H.room||!H.bytes)return;
+          const d=await encC(H.key,bytes.subarray(i*RAW,(i+1)*RAW),id+':'+i+':'+n);
+          const msg={to:peer,id,i,n,d};
+          if(i===0)msg.m=await encC(H.key,new TextEncoder().encode(JSON.stringify({n:H.name,s:bytes.length,e:H.enc})),id+':meta');
+          await H.room.emit('ah-file',msg);
+          if(++c%6===0)await new Promise(r=>setTimeout(r,30));}
+        if(!miss)g.got=true;refresh();
       }catch(e){}
     }
     function panel(){
@@ -2433,7 +2445,7 @@ const AeliaHtmlShare=(function(){
     function refresh(){const m=H.modal;if(!m||!m.isConnected)return;const g=m.querySelector('[data-g]');if(!g)return;
       const all=H.guests.size,got=[...H.guests.values()].filter(x=>x.got).length;
       g.textContent=all?'つながった人：'+all+'人　受けとった人：'+got+'人':'まだ、だれもつながっていないよ';}
-    function end(){clearTimeout(H.timer);try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.html='';H.guests.clear();toast('HTML共有をおわりました');}
+    function end(){clearTimeout(H.timer);try{H.room&&H.room.leave();}catch(e){}H.room=null;H.key=null;H.code=null;H.sid=null;H.bytes=null;H.guests.clear();toast('HTML共有をおわりました');}
     H.open=open;
     return H;
   }

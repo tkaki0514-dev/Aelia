@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z7bS2d1HFyE2IYfP5T1T9Gr2BdmrvLmsa+k5wIOzUc0='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n0c8PO5zhf0wNv6RBgPhLwV24U+/MAAMw6DwWolSpI4='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081; frame-src 'self' about:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -262,25 +262,44 @@ $('go').addEventListener('click',async()=>{
     const ok=await Promise.race([okP,(async()=>{for(tries=0;tries<4;tries++){await hello();await sleep(4000);}throw new Error('timeout');})()]);
     hostName=ok;steps(1);$('pb').style.width='12%';
     // receive
-    const asm={parts:[],got:0,n:0,len:0,id:''};
-    const done=new Promise((res,rej)=>{
-      room.on('ah-file',m=>{
-        if(m.isMe||!m.data||m.data.to!==me||typeof m.data.d!=='string')return;const D=m.data;
-        if(typeof D.id!=='string'||D.id.length>24||!Number.isInteger(D.n)||D.n<1||D.n>=1000||!Number.isInteger(D.i)||D.i<0||D.i>=D.n||D.d.length>40000)return;
-        if(!asm.id){asm.id=D.id;asm.n=D.n;}if(D.id!==asm.id||D.n!==asm.n)return;
-        if(asm.parts[D.i]===undefined){if(asm.len+D.d.length>18e6){rej(new Error('big'));return;}asm.len+=D.d.length;asm.parts[D.i]=D.d;asm.got++;
-          const p=asm.got/asm.n;$('pb').style.width=(12+p*58)+'%';$('pc').textContent=Math.floor(p*100)+'%';}
-        if(asm.got>=asm.n)res(asm.parts.join(''));
+    const asm={parts:[],got:0,n:0,len:0,id:'',meta:null,bad:0};
+    const MAXN=8000;
+    const decC=async(D,aad)=>{const o=unb64(D);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.subarray(0,12),additionalData:T(aad)},key,o.subarray(12)));};
+    let doneRes,doneRej;const done=new Promise((res,rej)=>{doneRes=res;doneRej=rej;});
+    let chain=Promise.resolve();
+    room.on('ah-file',m=>{
+      if(m.isMe||!m.data||m.data.to!==me||typeof m.data.d!=='string')return;const D=m.data;
+      if(typeof D.id!=='string'||D.id.length>24||!Number.isInteger(D.n)||D.n<1||D.n>MAXN||!Number.isInteger(D.i)||D.i<0||D.i>=D.n||D.d.length>40000)return;
+      if(!asm.id){asm.id=D.id;asm.n=D.n;}if(D.id!==asm.id||D.n!==asm.n)return;
+      if(asm.parts[D.i]!==undefined)return;
+      chain=chain.then(async()=>{
+        if(asm.parts[D.i]!==undefined)return;
+        try{
+          const u=await decC(D.d,D.id+':'+D.i+':'+D.n);
+          if(asm.len+u.length>110*1024*1024){doneRej(new Error('big'));return;}
+          if(D.i===0&&typeof D.m==='string'&&D.m.length<4000){try{asm.meta=JSON.parse(U(await decC(D.m,D.id+':meta')));}catch(e){}}
+          asm.len+=u.length;asm.parts[D.i]=u;asm.got++;
+          const p=asm.got/asm.n;$('pb').style.width=(12+p*58)+'%';$('pc').textContent=Math.floor(p*100)+'%';
+          if(asm.got>=asm.n)doneRes();
+        }catch(e){if(++asm.bad>50)doneRej(new Error('bad'));}
       });
     });
-    const want=async()=>room.emit('ah-want',{n:await enc(key,T('AELIA-WANT:'+rand(6)))});
+    const want=async(miss)=>room.emit('ah-want',{n:await enc(key,T('AELIA-WANT:'+rand(6)+(miss&&miss.length?'|'+miss.join(','):'')))});
     await want();
     let lastP=Date.now(),seen=0,wants=0;
-    const payload=await Promise.race([done,(async()=>{for(;;){await sleep(3000);if(asm.n>0&&asm.got>=asm.n)return new Promise(()=>{});if(asm.got>seen){seen=asm.got;lastP=Date.now();continue;}if(Date.now()-lastP>25000){if(asm.got===0&&wants<3){wants++;lastP=Date.now();await want();}else throw new Error('timeout');}}})()]);
+    await Promise.race([done,(async()=>{for(;;){await sleep(3000);if(asm.n>0&&asm.got>=asm.n)return new Promise(()=>{});if(asm.got>seen){seen=asm.got;lastP=Date.now();continue;}
+      if(Date.now()-lastP>20000){
+        if(asm.got===0){if(wants<3){wants++;lastP=Date.now();await want();}else throw new Error('timeout');}
+        else{if(wants<40){wants++;lastP=Date.now();const miss=[];for(let i=0;i<asm.n&&miss.length<400;i++)if(asm.parts[i]===undefined)miss.push(i);await want(miss);}else throw new Error('timeout');}
+      }}})()]);
     try{room.emit('ah-bye',{});}catch(e){}try{room.leave();}catch(e){}room=null;
     steps(2);$('pb').style.width='78%';$('pc').textContent='';
-    const o=JSON.parse(U(await dec(key,payload)));
-    if(!o||typeof o.h!=='string'||o.h.length>14e6)throw new Error('bad');
+    const meta=asm.meta||{};
+    const tot=new Uint8Array(asm.len);{let q=0;for(let i=0;i<asm.n;i++){tot.set(asm.parts[i],q);q+=asm.parts[i].length;asm.parts[i]=null;}}
+    let htm;try{htm=new TextDecoder(meta.e==='shift_jis'?'shift_jis':'utf-8').decode(tot);}catch(e){htm=U(tot);}
+    if(htm.charCodeAt(0)===0xFEFF)htm=htm.slice(1);
+    const o={n:meta.n,h:htm};
+    if(!o||typeof o.h!=='string'||o.h.length>110e6)throw new Error('bad');
     await sleep(450);
     const r=inspect(o.h);
     steps(3);$('pb').style.width='94%';await sleep(450);
